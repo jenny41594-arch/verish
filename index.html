@@ -1,0 +1,2005 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>veRish — Wear what feels right</title>
+<meta name="description" content="veRish(베리시)는 편하게 입고 그대로 밖에 나가는 스트릿 라운지웨어 브랜드예요. 브라·라운지·세일 상품, 360° 라인업, 스타일 아이디어를 한 페이지에서 볼 수 있어요. (개인 학습용 페이지)">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon.png">
+<link rel="apple-touch-icon" href="img/icon-180.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="veRish — Wear what feels right">
+<meta property="og:description" content="편하게 입고 그대로 밖으로. veRish 스트릿 라운지웨어 (개인 학습용 페이지)">
+<!-- 링크 미리보기 그림: 인터넷에 올린 뒤에는 https://로 시작하는 전체 주소로 바꿔야 카카오톡·인스타에서 보여요 -->
+<meta property="og:image" content="img/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<style>
+/* 글꼴은 두 개만: 영어 제목·메뉴·버튼은 굵은 고딕 Archivo Black, 한국어 본문·상품·가격은 Pretendard */
+@import url('https://fonts.googleapis.com/css2?family=Archivo+Black&display=swap');
+@import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css');
+
+/* 색: 아래 :root 안의 색 번호만 바꾸면 페이지 전체가 바뀌어요 */
+:root {
+  --bg: #FFFFFF;          /* 페이지 바탕 */
+  --text: #111111;        /* 기본 글자 (검정) */
+  --pink: #FFE9F5;        /* 핑크 */
+  --soft: #C6C6C6;        /* 연회색 */
+  --dark: #6C6D72;        /* 진회색 */
+  --sale: #E0569B;        /* 할인율 글자 */
+  --side: clamp(16px, 8vw, 128px); /* 화면 양옆 여백: 창이 좁을수록 줄어듦 */
+  --font-display: 'Archivo Black', 'Pretendard', 'Malgun Gothic', sans-serif;   /* 영어 제목·메뉴·버튼 */
+  --font-body: 'Pretendard', -apple-system, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;   /* 한국어 본문 */
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { overflow-x: clip; } /* 가로 스크롤바가 생기지 않게 */
+body { font-family: var(--font-body); background: var(--bg); color: var(--text); }
+button, input, select, textarea { font-family: inherit; }   /* 버튼·입력칸도 같은 글꼴로 */
+img { max-width: 100%; }
+
+h2 {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(20px, 1.5vw + 10px, 30px);
+  letter-spacing: clamp(1px, 0.2vw + 0.5px, 3px);
+  text-align: center;
+  margin-bottom: clamp(32px, 4vw, 48px);
+}
+
+/* 1. 머리글: 화면 위에 붙어서 따라다님 */
+header {
+  position: fixed; top: 0; left: 0; width: 100%; height: 60px;
+  display: flex; justify-content: space-between; align-items: center;
+  gap: 16px;
+  padding: 0 clamp(16px, 3vw, 24px);
+  background: var(--bg); border-bottom: 1px solid var(--soft);
+  z-index: 10;
+  transition: box-shadow 0.3s ease, background 0.3s ease;
+}
+header.scrolled {
+  background: rgba(255, 255, 255, 0.85);
+  backdrop-filter: blur(8px);
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+}
+header a { color: var(--text); text-decoration: none; }
+.brand { font-family: var(--font-display); font-weight: 400; font-size: 20px; letter-spacing: 1px; flex-shrink: 0; }
+.header-logo { height: 40px; width: auto; display: block; }
+.menu { display: flex; gap: clamp(16px, 2.5vw, 32px); font-size: 14px; letter-spacing: 2px; }
+.menu a:hover { color: var(--sale); }
+.icons { display: flex; gap: clamp(12px, 1.6vw, 20px); font-size: 13px; white-space: nowrap; }
+.burger { display: none; background: none; border: none; font-size: 24px; cursor: pointer; color: var(--text); }
+
+/* 2. 첫 화면: AI 모델 사진 (hero.png) */
+.hero {
+  margin-top: 60px;
+  height: calc(100vh - 60px);
+  min-height: 420px;
+  background: var(--bg);
+  display: flex; align-items: center;
+  padding-left: 8%;
+}
+.hero-text { color: var(--text); max-width: 45%; }
+.logo-img { width: 650px; max-width: 100%; display: block; }
+.hero-text p { margin-top: 0; font-size: clamp(16px, 1.1vw + 8px, 24px); letter-spacing: 1px; }
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(30px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.hero-text .logo-img { animation: fadeUp 1.2s ease both; }
+.hero-text p { animation: fadeUp 1.2s ease 0.4s both; }
+
+/* 3. 상품 목록: 창이 넓으면 3칸, 중간이면 2칸, 좁으면 1칸 */
+.products {
+  padding: clamp(80px, 12vw, 160px) clamp(16px, 3vw, 24px);
+  max-width: 1100px; margin: 0 auto;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+  gap: 40px 16px;
+}
+.item { cursor: pointer; }
+.card { aspect-ratio: 3 / 4; }
+.item:nth-child(3n+1) .card { background-color: var(--pink); }
+.item:nth-child(3n+2) .card { background-color: var(--soft); }
+.item:nth-child(3n) .card { background-color: var(--dark); }
+/* 상품 사진: 파일이 없으면 위의 색 칸만 보여요 */
+.item .card {
+  background-size: 100%;
+  background-position: center top;
+  background-repeat: no-repeat;
+  transition: background-size 0.6s ease;
+}
+.item:hover .card { background-size: 108%; }
+.item:nth-child(1) .card { background-image: url("img/p1.jpg"); }
+.item:nth-child(2) .card { background-image: url("img/p2.jpg"); }
+.item:nth-child(3) .card { background-image: url("img/p3.jpg"); }
+.item:nth-child(4) .card { background-image: url("img/p7.jpg"); }
+.item:nth-child(5) .card { background-image: url("img/p8.jpg"); }
+.item:nth-child(6) .card { background-image: url("img/p9.jpg"); }
+.name { margin-top: 12px; font-size: 14px; }
+.item:hover .name { text-decoration: underline; }
+.price { margin-top: 4px; font-size: 14px; font-weight: bold; }
+.sale { color: var(--sale); margin-right: 6px; }
+s { margin-left: 6px; font-size: 12px; font-weight: normal; color: var(--soft); }
+
+/* 4. 스타일 아이디어: 옆으로 넘기기 */
+.styles { padding: clamp(72px, 10vw, 120px) 0 clamp(72px, 10vw, 120px) 8%; }
+.row {
+  display: flex; gap: 16px; overflow-x: auto;
+  scroll-snap-type: x mandatory; scrollbar-width: none;
+  padding-right: 8%;
+}
+.row::-webkit-scrollbar { display: none; }
+/* 사진마다 원래 비율 그대로: 높이만 맞추고 폭은 사진 비율대로 (사진을 늘리려면 HTML에 <img class="photo"> 한 줄만 추가) */
+.photo {
+  flex: 0 0 auto; display: block;
+  --photo-h: clamp(320px, 60vh, 640px);
+  height: var(--photo-h); width: auto; max-width: none;
+  background: none;
+  scroll-snap-align: start;
+}
+/* 가로가 더 긴 사진은 세로 사진의 75% 높이로 (스크립트가 사진을 읽은 뒤 landscape를 붙임) */
+.photo.landscape { height: calc(var(--photo-h) * 0.75); }
+.photo.shorter { height: calc(var(--photo-h) * 0.85); }   /* 따로 조금 작게 보일 사진 (class에 shorter) */
+.row { align-items: center; }   /* 가로 사진이 옆 사진의 세로 가운데에 오게 */
+.arrows { display: flex; gap: 12px; margin-top: 24px; }
+.arrows button {
+  width: 44px; height: 44px; border-radius: 50%;
+  border: 1px solid var(--text); background: none; cursor: pointer;
+}
+.arrows button:hover { background: var(--text); color: var(--bg); }
+
+/* 5. 바닥글: 연한 회색, 왼쪽 아스키 로고와 뉴스레터, 오른쪽 링크 3열 */
+.back-top-wrap { text-align: center; padding: clamp(48px, 6vw, 72px) 0 clamp(28px, 3vw, 40px); }
+.back-top { font-size: 14px; letter-spacing: 0.5px; color: var(--text); text-decoration: underline; text-underline-offset: 4px; }
+.back-top:hover { color: var(--sale); }
+footer {
+  padding: clamp(56px, 7vw, 96px) 6% 28px;
+  background: #F4F4F4; color: var(--text);
+  display: flex; justify-content: space-between; flex-wrap: wrap; gap: 48px clamp(40px, 6vw, 96px);
+}
+.foot-left { flex: 1 1 340px; min-width: 0; max-width: 760px; container-type: inline-size; }
+/* 고양이와 같은 글자 재료로 만든 핑크 veRish + 고양이 (로고 글자 만들기: tools/make-ascii-logo.ps1) */
+.foot-mark {
+  --fs: clamp(2px, 0.36vw, 5px);   /* 로고 글자 크기: 화면 폭에 맞춰 줄어듦 */
+  display: flex; align-items: flex-end; gap: calc(var(--fs) * 3);
+  margin: 0 0 36px;
+}
+/* 바닥글 왼쪽 칸 폭에 딱 맞게: 로고(210칸) + 간격 + 고양이 ≈ 글자 크기 × 148 */
+@supports (width: 1cqw) {
+  .foot-mark { --fs: min(5px, calc(100cqw / 148)); }
+}
+.foot-ascii {
+  margin: 0; font-family: Consolas, 'Courier New', monospace;
+  font-size: var(--fs); line-height: 1; font-weight: 700; color: #CF7797;
+  white-space: pre; overflow: hidden;
+}
+.foot-cat {
+  display: block; width: auto; flex-shrink: 0;
+  height: calc(var(--fs) * 30);   /* 로고(27줄)보다 살짝 크게, 밑선은 맞춤 */
+  margin-bottom: calc(var(--fs) * -1);
+  mix-blend-mode: multiply;   /* 그림의 흰 바탕이 회색 바닥글에 묻히게 */
+}
+.foot-logo { display: none; font-family: var(--font-display); font-weight: 400; font-size: 26px; letter-spacing: 1px; margin-bottom: 28px; color: #9A9A9A; }
+.nl-label { display: block; font-size: 12px; color: #8A8A8A; margin-bottom: 8px; }
+.nl-row { display: flex; align-items: stretch; max-width: 420px; border-bottom: 1px solid var(--text); }
+.nl-input { flex: 1; min-width: 0; border: none; background: transparent; padding: 10px 0; font-size: 14px; color: var(--text); outline: none; }
+.nl-send { width: 40px; border: none; background: var(--text); color: var(--bg); font-size: 16px; }
+.nl-send:hover { background: var(--sale); }
+.nl-agree { display: flex; align-items: center; gap: 8px; margin-top: 14px; font-size: 12px; color: #6A6A6A; }
+.nl-check { appearance: none; -webkit-appearance: none; width: 14px; height: 14px; margin: 0; border: 1px solid var(--text); background: #fff; flex-shrink: 0; }
+.nl-check:checked { background: var(--text); box-shadow: inset 0 0 0 2px #fff; }
+.nl-msg { min-height: 18px; margin-top: 10px; font-size: 12px; color: var(--sale); }
+.nl-msg.ok { color: var(--text); }
+.foot-links { display: flex; flex-wrap: wrap; gap: 32px clamp(40px, 5vw, 80px); }
+.foot-links h4 { font-size: 12px; font-weight: 400; letter-spacing: 0.5px; color: #8A8A8A; margin-bottom: 14px; }
+.foot-links a { display: block; width: fit-content; color: var(--text); text-decoration: underline; text-underline-offset: 3px; font-size: 14px; margin-bottom: 10px; }
+.foot-links a:hover { color: var(--sale); }
+.foot-bottom {
+  width: 100%; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px 24px;
+  padding-top: 24px; padding-right: 84px;   /* 오른쪽 아래 혜택 버튼과 겹치지 않게 */
+  font-size: 11px; color: #9A9A9A;
+}
+@media (max-width: 600px) {
+  footer { padding-bottom: 100px; }
+  .foot-bottom { padding-right: 0; flex-direction: column; }
+}
+
+/* 떠다니는 버튼 */
+.float-btn {
+  position: fixed; right: 24px; bottom: 24px;
+  width: 60px; height: 60px; border-radius: 50%;
+  background: var(--dark); color: var(--bg);
+  display: flex; justify-content: center; align-items: center;
+}
+
+/* 6. 라인업: 모델 3명이 가운데 축을 돌며 소개됨 */
+.lineup {
+  min-height: 100vh;
+  display: flex; align-items: center; gap: 4%;
+  padding: 100px 8%;
+  overflow-x: clip;
+}
+.lineup-stage {
+  position: relative;
+  flex: 1 1 60%;
+  height: 80vh;
+  perspective: 1200px;
+}
+.model {
+  position: absolute; left: 50%; top: 50%;
+  height: min(70vh, 48vw); aspect-ratio: 3 / 4;
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+  will-change: transform, opacity;
+}
+.model img {
+  position: absolute; inset: 0;
+  width: 100%; height: 100%;
+  object-fit: contain;
+  opacity: 0;
+  pointer-events: none;
+}
+.model img.on { opacity: 1; }
+.model.dragging { cursor: grabbing; }
+.lineup-hint {
+  position: absolute; bottom: 0; left: 50%; transform: translateX(-50%);
+  font-size: 12px; letter-spacing: 3px; color: #999; white-space: nowrap;
+}
+.lineup-info { flex: 0 0 32%; transition: opacity 0.4s ease, transform 0.4s ease; }
+.lineup-info.fade { opacity: 0; transform: translateY(16px); }
+.info-model { font-size: 12px; letter-spacing: 3px; color: var(--dark); }
+.info-spec { margin-top: 10px; font-size: 15px; letter-spacing: 1px; color: #555; }
+.info-spec span { color: var(--soft); margin: 0 8px; }
+.lineup-nav { display: flex; align-items: center; gap: 12px; margin-top: 32px; }
+.lineup-nav button {
+  width: 44px; height: 44px; border-radius: 50%;
+  border: 1px solid var(--text); background: none; cursor: pointer;
+}
+.lineup-nav button:hover { background: var(--text); color: var(--bg); }
+.lineup-count { font-size: 12px; letter-spacing: 2px; margin-left: 8px; }
+
+/* 떠오르기 효과 */
+.reveal {
+  opacity: 0;
+  transform: translateY(40px);
+  transition: opacity 0.8s ease, transform 0.8s ease;
+}
+.reveal.show {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+
+/* 두 번째 화면 기본 틀 */
+.hero { position: relative; }
+/* 두 번째 화면: 투명 배경 세 명 사진을 흰 바탕 위에 한 겹으로 올림 (스크롤 효과는 스크립트가 transform·opacity·filter만 바꿈) */
+.hero { overflow: hidden; }
+.hero-img {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  object-fit: cover; object-position: right top;
+  pointer-events: none; user-select: none;
+  will-change: transform, opacity, filter;
+}
+.hero-text { will-change: transform, opacity, filter; }
+
+.hero-text { position: relative; z-index: 1; }
+.float-btn { z-index: 15; }   /* 혜택 버튼이 첫 화면 글자보다 위에 보이게 */
+
+/* 맨 위 진행 막대: 스크롤한 만큼 길어짐 */
+.scroll-progress {
+  position: fixed; top: 0; left: 0;
+  width: 0; height: 3px;
+  background: var(--sale);
+  z-index: 30;
+  pointer-events: none;
+}
+
+/* 중간 폭 (태블릿, 작은 노트북) */
+@media (max-width: 1024px) {
+  .menu { gap: 18px; font-size: 13px; letter-spacing: 1px; }
+  .icons { font-size: 12px; }
+  .lineup { gap: 2%; padding: 100px 5%; }
+  .lineup-info { flex-basis: 38%; }
+}
+
+/* 좁은 폭 (휴대폰) */
+@media (max-width: 768px) {
+  .menu, .icons { display: none; }
+  header { justify-content: center; }
+  .burger { display: block; position: absolute; left: 16px; top: 50%; transform: translateY(-50%); z-index: 20; }
+  header.open .menu {
+    display: flex; flex-direction: column; gap: 0;
+    position: absolute; top: 100%; left: 0; width: 100%;
+    background: var(--bg); border-bottom: 1px solid var(--soft);
+    font-size: 14px; letter-spacing: 2px;
+  }
+  header.open .menu a { padding: 16px 24px; border-top: 1px solid var(--soft); }
+
+  .hero {
+    padding-left: 6%;
+    align-items: flex-end;
+    padding-bottom: 60px;
+  }
+  .hero-text { max-width: 85%; }
+  .hero-img { object-position: 70% top; }
+  /* 글자가 사람 위에서도 잘 읽히게 아래쪽만 흰색으로 살짝 덮음 */
+  .hero::after {
+    content: ""; position: absolute; inset: 0; pointer-events: none;
+    background: linear-gradient(to top, rgba(255, 255, 255, 0.95) 0%, rgba(255, 255, 255, 0) 45%);
+  }
+  .logo-img { width: 100%; }
+
+  .photo { --photo-h: clamp(260px, 52vh, 440px); }
+
+  .lineup { flex-direction: column; padding: 80px 6%; }
+  .lineup-stage { flex: none; width: 100%; height: 60vh; }
+  .model { height: min(50vh, 110vw); }
+  .lineup-info { flex: none; width: 100%; text-align: center; }
+  .lineup-nav { justify-content: center; }
+}
+
+/* 아주 좁은 폭 (360px 안팎) */
+@media (max-width: 400px) {
+  .header-logo { height: 32px; }
+  .lineup-hint { font-size: 10px; letter-spacing: 1px; }
+  .float-btn { width: 52px; height: 52px; right: 16px; bottom: 16px; font-size: 13px; }
+}
+
+/* 검정 화살표 커서(평소 흰 테두리, 누를 수 있는 곳은 핑크 테두리): 마우스가 있는 컴퓨터에서만 바뀜 (휴대폰·터치에서는 그대로) */
+@media (hover: hover) and (pointer: fine) {
+  :root {
+    --cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cpath d='M4.5 4.5 L4.5 25.5 L10 20.5 L14 29.5 L17.5 28 L13.5 19.5 L21 19.5 Z' fill='%23000' opacity='0.18' stroke='%23000' stroke-width='3' stroke-linejoin='round'/%3E%3Cpath d='M3 3 L3 24 L8.5 19 L12.5 28 L16 26.5 L12 18 L19.5 18 Z' fill='%23111111' stroke='%23FFFFFF' stroke-width='2.2' stroke-linejoin='round'/%3E%3C/svg%3E") 3 3, auto;
+    --cursor-hover: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cpath d='M4.5 4.5 L4.5 25.5 L10 20.5 L14 29.5 L17.5 28 L13.5 19.5 L21 19.5 Z' fill='%23000' opacity='0.18' stroke='%23000' stroke-width='3' stroke-linejoin='round'/%3E%3Cpath d='M3 3 L3 24 L8.5 19 L12.5 28 L16 26.5 L12 18 L19.5 18 Z' fill='%23111111' stroke='%23E0569B' stroke-width='2.2' stroke-linejoin='round'/%3E%3C/svg%3E") 3 3, pointer;
+  }
+  html { cursor: var(--cursor); }
+  a, button, .item, .photo, .burger, .float-btn { cursor: var(--cursor-hover); }
+  .model { cursor: grab; }
+  .model.dragging { cursor: grabbing; }
+}
+
+/* 8. 버튼 동작: 메뉴 거르기, 검색, MY, 장바구니, 혜택·안내 팝업 */
+.menu a.active, .foot-links a.active {
+  text-decoration: underline; text-decoration-color: var(--sale);
+  text-decoration-thickness: 2px; text-underline-offset: 6px;
+}
+.m-only { display: none; }
+.cart-count {
+  display: inline-flex; justify-content: center; align-items: center;
+  min-width: 18px; height: 18px; padding: 0 5px; margin-left: 4px;
+  border-radius: 9px; background: var(--sale); color: #fff;
+  font-size: 11px; letter-spacing: 0; vertical-align: 1px;
+}
+
+.filter-bar {
+  display: none; justify-content: center; align-items: center; gap: 12px;
+  margin: -24px 0 32px; font-size: 13px; letter-spacing: 1px; color: var(--dark);
+}
+.filter-bar.on { display: flex; }
+.filter-bar button {
+  background: none; border: 1px solid var(--text); border-radius: 16px;
+  padding: 6px 14px; font-size: 12px; letter-spacing: 1px; color: var(--text);
+}
+.filter-bar button:hover { background: var(--text); color: var(--bg); }
+.item.hidden { display: none; }
+.empty-msg { display: none; text-align: center; padding: 40px 0; font-size: 14px; color: var(--dark); }
+.empty-msg.on { display: block; }
+
+/* 열리는 판들: 한 번에 하나만 열림 */
+.backdrop {
+  position: fixed; inset: 0; background: rgba(0, 0, 0, 0.3);
+  z-index: 45; opacity: 0; visibility: hidden;
+  transition: opacity 0.3s ease, visibility 0.3s ease;
+}
+.backdrop.on { opacity: 1; visibility: visible; }
+.panel {
+  position: fixed; z-index: 50; background: var(--bg); color: var(--text);
+  opacity: 0; visibility: hidden;
+  transition: opacity 0.25s ease, transform 0.3s ease, visibility 0.3s ease;
+}
+.panel.on { opacity: 1; visibility: visible; }
+.panel-close {
+  background: none; border: none; font-size: 20px; line-height: 1;
+  color: var(--text); padding: 4px;
+}
+.panel-close:hover { color: var(--sale); }
+.panel h3 {
+  font-family: var(--font-display); font-weight: 400;
+  font-size: 20px; letter-spacing: 1.5px;
+}
+
+/* 검색창: 머리글 바로 아래로 내려옴 */
+.search-panel {
+  top: 60px; left: 0; width: 100%;
+  display: flex; align-items: center; gap: 12px;
+  padding: 16px clamp(16px, 8vw, 128px);
+  border-bottom: 1px solid var(--soft);
+  transform: translateY(-8px);
+}
+.search-panel.on { transform: translateY(0); }
+.search-panel input {
+  flex: 1; min-width: 0; border: none; border-bottom: 1px solid var(--text);
+  padding: 10px 2px; font-size: 16px; background: none; color: var(--text); outline: none;
+}
+.search-panel input:focus { border-bottom-color: var(--sale); }
+
+/* MY: 오른쪽 위 작은 안내 */
+.my-panel {
+  top: 68px; right: clamp(12px, 3vw, 24px); width: min(280px, calc(100vw - 24px));
+  padding: 20px; border: 1px solid var(--soft); box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+  transform: translateY(-8px);
+}
+.my-panel.on { transform: translateY(0); }
+.my-panel .panel-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+.my-panel p { font-size: 14px; line-height: 1.6; color: #555; }
+
+/* 장바구니: 오른쪽에서 밀려 나옴 */
+.cart-panel {
+  top: 0; right: 0; height: 100%; width: min(380px, 88vw);
+  display: flex; flex-direction: column;
+  padding: 24px; box-shadow: -8px 0 24px rgba(0, 0, 0, 0.08);
+  transform: translateX(100%);
+}
+.cart-panel.on { transform: translateX(0); }
+.cart-panel .panel-head { display: flex; justify-content: space-between; align-items: center; padding-bottom: 16px; border-bottom: 1px solid var(--soft); }
+.cart-list { list-style: none; flex: 1; overflow-y: auto; padding: 16px 0; }
+.cart-list li { display: flex; justify-content: space-between; gap: 12px; padding: 12px 0; border-bottom: 1px solid #eee; font-size: 14px; }
+.cart-empty { padding: 40px 0; text-align: center; font-size: 14px; color: var(--dark); }
+.cart-total { display: flex; justify-content: space-between; padding-top: 16px; border-top: 1px solid var(--text); font-weight: bold; }
+
+/* 혜택·안내 팝업: 화면 가운데 */
+.modal-panel {
+  top: 50%; left: 50%; width: min(360px, calc(100vw - 32px));
+  padding: 32px 28px 28px; text-align: center;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.12);
+  transform: translate(-50%, -46%);
+}
+.modal-panel.on { transform: translate(-50%, -50%); }
+.modal-panel .panel-close { position: absolute; top: 12px; right: 12px; }
+.modal-panel h3 { margin-bottom: 16px; }
+.modal-panel .modal-big { font-size: 20px; font-weight: bold; color: var(--sale); margin-bottom: 8px; }
+.modal-panel .modal-text { font-size: 14px; line-height: 1.7; color: #555; }
+.modal-panel .modal-ok {
+  margin-top: 24px; padding: 10px 32px; border: 1px solid var(--text);
+  background: var(--text); color: var(--bg); font-size: 13px; letter-spacing: 2px;
+}
+.modal-panel .modal-ok:hover { background: var(--sale); border-color: var(--sale); }
+.float-btn { border: none; font-size: 15px; font-family: inherit; }
+
+@media (max-width: 768px) {
+  .m-only { display: none; }
+  header.open .menu .m-only { display: block; }
+  .filter-bar { margin: -16px 0 24px; }
+}
+
+/* 9. 상품 상세 창 */
+body.locked { overflow: hidden; }
+.detail-panel {
+  top: 50%; left: 50%;
+  width: min(960px, calc(100vw - 48px)); max-height: calc(100vh - 48px);
+  overflow-y: auto;
+  display: grid; grid-template-columns: 1fr 1fr; gap: clamp(24px, 4vw, 48px);
+  padding: clamp(24px, 4vw, 48px);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.15);
+  transform: translate(-50%, -47%);
+}
+.detail-panel.on { transform: translate(-50%, -50%); }
+.detail-panel > .panel-close { position: absolute; top: 14px; right: 14px; z-index: 1; }
+.detail-photo { aspect-ratio: 3 / 4; background: var(--pink); }
+.detail-img { width: 100%; height: 100%; object-fit: cover; object-position: center top; display: block; }
+.detail-cat { font-size: 12px; letter-spacing: 3px; color: var(--dark); }
+.detail-panel .detail-name { margin: 10px 0 14px; font-family: inherit; font-weight: normal; font-size: clamp(20px, 1.4vw + 10px, 26px); letter-spacing: 0; line-height: 1.35; }
+.detail-price { font-size: 22px; font-weight: bold; }
+.detail-price .sale { margin-right: 8px; }
+.detail-price s { font-size: 14px; }
+.detail-desc { margin: 16px 0 24px; font-size: 14px; line-height: 1.7; color: #555; }
+.detail-label { margin: 20px 0 10px; font-size: 12px; letter-spacing: 3px; color: var(--dark); }
+.size-btns { display: flex; gap: 8px; }
+.size-btns button {
+  width: 52px; height: 44px; border: 1px solid var(--soft); background: none;
+  font-size: 14px; color: var(--text);
+}
+.size-btns button:hover { border-color: var(--text); }
+.size-btns button.picked { border-color: var(--text); background: var(--text); color: var(--bg); }
+.detail-warn { display: none; margin-top: 8px; font-size: 13px; color: var(--sale); }
+.detail-warn.on { display: block; }
+.qty { display: inline-flex; align-items: center; border: 1px solid var(--soft); }
+.qty button { width: 40px; height: 40px; border: none; background: none; font-size: 18px; color: var(--text); }
+.qty button:hover { color: var(--sale); }
+.qty button:disabled { color: var(--soft); }
+.qty-num { min-width: 36px; text-align: center; font-size: 15px; }
+.detail-actions { display: flex; gap: 8px; margin: 28px 0 20px; }
+.detail-actions button { flex: 1; height: 52px; font-size: 14px; letter-spacing: 2px; border: 1px solid var(--text); }
+.btn-cart { background: var(--bg); color: var(--text); }
+.btn-cart:hover { border-color: var(--sale); color: var(--sale); }
+.btn-buy { background: var(--text); color: var(--bg); }
+.btn-buy:hover { background: var(--sale); border-color: var(--sale); }
+.detail-more { border-top: 1px solid var(--soft); }
+.detail-more:last-child { border-bottom: 1px solid var(--soft); }
+.detail-more summary { padding: 14px 0; font-size: 14px; list-style: none; display: flex; justify-content: space-between; }
+.detail-more summary::-webkit-details-marker { display: none; }
+.detail-more summary::after { content: "+"; font-size: 16px; }
+.detail-more[open] summary::after { content: "−"; }
+.detail-more p { padding: 0 0 16px; font-size: 13px; line-height: 1.7; color: #555; }
+
+/* 장바구니 목록 줄 */
+.cart-list li { align-items: center; }
+.cart-thumb { width: 54px; aspect-ratio: 3 / 4; object-fit: cover; object-position: center top; background: var(--pink); flex-shrink: 0; }
+.cart-info { flex: 1; min-width: 0; }
+.cart-info .c-name { font-size: 13px; line-height: 1.4; }
+.cart-info .c-opt { margin-top: 4px; font-size: 12px; color: var(--dark); }
+.cart-price { font-size: 13px; font-weight: bold; white-space: nowrap; }
+.cart-remove { background: none; border: none; font-size: 14px; color: var(--dark); padding: 4px; }
+.cart-remove:hover { color: var(--sale); }
+
+/* 작은 알림 */
+.toast {
+  position: fixed; left: 50%; bottom: 32px; z-index: 60;
+  padding: 12px 24px; border-radius: 24px;
+  background: var(--text); color: var(--bg); font-size: 14px;
+  opacity: 0; transform: translate(-50%, 12px); pointer-events: none;
+  transition: opacity 0.3s ease, transform 0.3s ease;
+}
+.toast.on { opacity: 1; transform: translate(-50%, 0); }
+
+@media (max-width: 768px) {
+  .detail-panel {
+    top: 0; left: 0; width: 100%; height: 100%; max-height: none;
+    grid-template-columns: 1fr; gap: 20px; padding: 0 0 32px;
+    transform: translateY(16px);
+  }
+  .detail-panel.on { transform: none; }   /* 닫기 버튼이 화면에 고정되게 */
+  .detail-panel > .panel-close { position: fixed; top: 12px; right: 12px; background: rgba(255,255,255,0.85); border-radius: 50%; width: 40px; height: 40px; }
+  .detail-info { padding: 0 20px; }
+}
+
+/* 10. 메인: 브랜드 사진 두 장 → 라인업 → 스타일 아이디어 / 상품은 메뉴를 눌러야 열림 */
+.brand-hero {
+  margin-top: 60px;
+  height: calc(100vh - 60px); min-height: 420px;
+  overflow: hidden; background: #fff;
+}
+.brand-img {
+  display: block; width: 100%; height: 100%;
+  object-fit: cover; object-position: 70% 35%;   /* 신발 끝과 얼굴이 잘리지 않게 */
+}
+.hero { margin-top: 0; }
+
+/* 상품 목록 화면: 평소엔 숨기고, 메뉴·검색을 누르면 메인 대신 보여 줌 */
+.products { display: none; }
+body.shop-mode .products { display: block; padding-top: clamp(100px, 10vw, 140px); min-height: calc(100vh - 120px); }
+body.shop-mode .main-only { display: none; }
+.back-main {
+  display: block; margin: 0 0 24px;
+  background: none; border: none; padding: 4px 0;
+  font-size: 13px; letter-spacing: 2px; color: var(--dark);
+}
+.back-main:hover { color: var(--sale); }
+
+@media (max-width: 768px) {
+  .brand-img { object-position: 82% 55%; }   /* 좁은 화면에선 모델 쪽이 보이게 */
+}
+
+/* 11. 새 머리글: 화면 크기와 상관없이 같은 모양 (햄버거 + 로고 + 시계 / 오른쪽 아이콘 박스) */
+header {
+  height: auto; padding: 12px clamp(12px, 2vw, 20px);
+  align-items: flex-start; justify-content: space-between;
+  background: transparent; border-bottom: none;
+  pointer-events: none;                 /* 빈 곳은 아래 사진을 가리지 않게 */
+}
+header > * { pointer-events: auto; }
+header.scrolled { background: transparent; backdrop-filter: none; box-shadow: none; }
+.hd-left { display: flex; align-items: stretch; }
+header .burger {
+  display: flex; position: static; transform: none;
+  width: 44px; height: 44px; justify-content: center; align-items: center;
+  background: #fff; border: 1px solid var(--text); font-size: 20px; color: var(--text);
+}
+header.open .burger { background: #FFF1B8; }
+header .brand {
+  display: flex; align-items: center; height: 44px; padding: 0 14px;
+  background: #fff; border: 1px solid var(--text); border-left: none;
+}
+header .header-logo { height: 26px; }
+.hd-clock {
+  align-self: center; margin-left: 12px; padding: 4px 8px;
+  font-size: 12px; letter-spacing: 0.3px; color: var(--text);
+  background: rgba(255, 255, 255, 0.75); white-space: nowrap;
+}
+header .icons {
+  display: flex; gap: 0; height: 44px;
+  background: #fff; border: 1px solid var(--text); font-size: 12px;
+}
+header .icons a { display: flex; align-items: center; padding: 0 14px; border-left: 1px solid var(--text); }
+header .icons a:first-child { border-left: none; }
+header .icons a:hover { background: var(--text); color: var(--bg); }
+
+/* 햄버거 메뉴: 흰 라벨이 계단처럼 쌓여 나타남 */
+header .menu, header.open .menu {
+  position: absolute; top: 64px; left: clamp(12px, 2vw, 20px);
+  width: auto; display: flex; flex-direction: column; align-items: flex-start; gap: 0;
+  background: none; border: none; font-family: var(--font-display); font-weight: 400; text-transform: uppercase;
+  font-size: clamp(13px, 0.3vw + 11px, 15px); letter-spacing: 1px; line-height: 1.2;
+  visibility: hidden; pointer-events: none;
+}
+header.open .menu { visibility: visible; pointer-events: auto; }
+header .menu a, header.open .menu a {
+  display: inline-block; padding: 4px 12px 5px; margin-top: -1px;
+  background: #fff; color: var(--text); border: 1px solid var(--text);
+  opacity: 0; transform: translateX(-14px);
+  transition: opacity 0.25s ease, transform 0.25s ease, background 0.15s ease, color 0.15s ease;
+}
+header.open .menu a { opacity: 1; transform: translateX(0); }
+header .menu a:hover, header .menu a.menu-shop { background: var(--text); color: var(--bg); }
+header .menu a.menu-shop:hover { background: var(--sale); border-color: var(--sale); }
+header .menu a.active { text-decoration: underline; text-decoration-color: var(--sale); text-decoration-thickness: 2px; text-underline-offset: 5px; }
+header.open .menu a:nth-child(2) { transition-delay: 0.03s, 0.03s, 0s, 0s; }
+header.open .menu a:nth-child(3) { transition-delay: 0.06s, 0.06s, 0s, 0s; }
+header.open .menu a:nth-child(4) { transition-delay: 0.09s, 0.09s, 0s, 0s; }
+header.open .menu a:nth-child(5) { transition-delay: 0.12s, 0.12s, 0s, 0s; }
+header.open .menu a:nth-child(6) { transition-delay: 0.15s, 0.15s, 0s, 0s; }
+header.open .menu a:nth-child(7) { transition-delay: 0.18s, 0.18s, 0s, 0s; }
+header.open .menu a:nth-child(8) { transition-delay: 0.21s, 0.21s, 0s, 0s; }
+header.open .menu a:nth-child(9) { transition-delay: 0.24s, 0.24s, 0s, 0s; }
+
+/* 머리글이 사진 위에 떠 있으니 첫 사진은 화면 맨 위부터 */
+.brand-hero { margin-top: 0; height: 100vh; }
+.search-panel { top: 68px; }
+
+@media (max-width: 900px) {
+  .hd-clock { display: none; }
+}
+@media (max-width: 768px) {
+  header { justify-content: space-between; }
+  header .icons a { padding: 0 9px; }
+  header .brand { padding: 0 10px; }
+  header .header-logo { height: 26px; }
+}
+@media (max-width: 400px) {
+  header .burger { width: 40px; }
+  header .icons a { padding: 0 7px; font-size: 11px; }
+  header .brand { padding: 0 8px; }
+  header .header-logo { height: 24px; }
+}
+/* 첫 화면에 떠 있는 화보 두 장: 뒤 장(왼쪽 위)과 앞 장(오른쪽 아래)이 비스듬히 겹침. 뒤 장을 누르면 두 사진이 자리를 바꿔요 */
+.float-card {
+  --fc-w: 150px;   /* 한 장의 폭 (넓은 화면에선 스크립트가 빈 곳 크기에 맞춰 정함) */
+  --fc-dx: 64px; --fc-dy: 48px;        /* 앞 장이 오른쪽 아래로 어긋나는 거리 */
+  position: absolute; left: var(--fc-left, 2vw); top: var(--fc-top, 12vh); z-index: 9;   /* 첫 사진 상자 안: 사진과 함께 올라감 */
+  width: calc(var(--fc-w) + var(--fc-dx));
+  height: calc(var(--fc-w) * 4 / 3 + 36px + var(--fc-dy));
+  pointer-events: none;   /* 두 장 사이 빈 곳은 아래 사진을 그대로 누를 수 있게 */
+  transition: opacity 0.3s ease, visibility 0.3s ease;
+}
+.fc-sheet {
+  position: absolute; width: var(--fc-w);
+  background: #fff; border: 1px solid var(--text);
+  pointer-events: auto;
+}
+.fc-back { left: 0; top: 0; z-index: 1; padding: 0; cursor: pointer; transform: rotate(-6deg); transition: transform 0.25s ease; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.10); }   /* 던져 둔 폴라로이드처럼 살짝 기울임 */
+.fc-back:hover { transform: rotate(-8deg) translate(-4px, -4px); }
+.fc-back img { display: block; width: 100%; aspect-ratio: 3 / 4; object-fit: cover; object-position: 50% 25%; }
+.fc-front { left: var(--fc-dx); top: var(--fc-dy); z-index: 2; transform: rotate(4deg); box-shadow: 0 6px 18px rgba(0, 0, 0, 0.12); }
+.fc-sheet img { transition: opacity 0.2s ease; }
+.fc-sheet img.swapping { opacity: 0; }
+.float-card.away, body.locked .float-card { opacity: 0; visibility: hidden; }
+.fc-bar { display: flex; align-items: stretch; height: 34px; border-bottom: 1px solid var(--text); }
+.fc-marquee { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; display: flex; align-items: center; font-size: 12px; letter-spacing: 0.5px; }
+.fc-track { display: inline-flex; animation: fcMarquee 16s linear infinite; }
+@keyframes fcMarquee { to { transform: translateX(-50%); } }
+.fc-toggle { width: 34px; flex-shrink: 0; background: #fff; border: none; border-left: 1px solid var(--text); font-size: 15px; color: var(--text); }
+.fc-toggle:hover { background: var(--text); color: var(--bg); }
+.fc-photo { aspect-ratio: 3 / 4; background: #111; overflow: hidden; }
+.fc-photo img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 25%; }   /* 얼굴과 옷이 가운데 오게 */
+.float-card.folded { left: auto; top: auto; right: clamp(12px, 2vw, 24px); bottom: 104px; width: auto; height: auto; }
+.float-card.folded .fc-back { display: none; }
+.float-card.folded .fc-front { position: static; width: auto; box-shadow: none; transform: none; }
+.float-card.folded .fc-marquee, .float-card.folded .fc-photo { display: none; }
+.float-card.folded .fc-bar { border-bottom: none; }
+.float-card.folded .fc-toggle { width: 44px; height: 44px; border-left: none; }
+/* 휴대폰·태블릿: 펼치면 오른쪽 아래에 작게 두 장 */
+@media (max-width: 768px) {
+  .float-card:not(.folded) {
+    --fc-w: 128px; --fc-dx: 34px; --fc-dy: 34px;
+    left: auto; top: auto; right: 12px; bottom: 96px;
+  }
+}
+
+/* 12. 스타일 아이디어 크게 보기 (사진을 누르면 뒤 페이지가 흐릿하게 비치는 창으로) */
+.lightbox {
+  position: fixed; inset: 0; z-index: 70;
+  display: flex; align-items: center; justify-content: center;
+  background: rgba(255, 255, 255, 0.85);   /* 흐림을 못 쓰는 브라우저용 */
+  opacity: 0; visibility: hidden;
+  transition: opacity 0.25s ease, visibility 0.25s ease;
+  touch-action: pan-y;
+}
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .lightbox {
+    background: rgba(255, 255, 255, 0.35);
+    -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+  }
+}
+.lightbox.on { opacity: 1; visibility: visible; }
+body.lb-open { overflow: hidden; }
+.lb-frame { position: relative; }   /* 버튼·번호가 사진 바로 옆에 붙도록 기준이 됨 */
+.lb-img {
+  display: block; width: auto; height: auto;
+  max-width: 55vw; max-height: 55vh;
+  object-fit: contain; user-select: none; -webkit-user-drag: none;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.18);
+}
+.lightbox button {
+  position: absolute; width: 44px; height: 44px;
+  display: flex; align-items: center; justify-content: center;
+  background: #fff; border: 1px solid var(--text); color: var(--text); font-size: 18px;
+}
+.lightbox button:hover { background: var(--text); color: var(--bg); }
+.lb-close { top: -56px; right: 0; }
+.lb-prev { left: -64px; top: 50%; transform: translateY(-50%); }
+.lb-next { right: -64px; top: 50%; transform: translateY(-50%); }
+.lb-count {
+  position: absolute; top: 100%; left: 0; right: 0; margin-top: 14px;
+  text-align: center; font-size: 13px; letter-spacing: 2px; color: var(--text);
+}
+@media (max-width: 768px) {
+  .lb-img { max-width: 90vw; max-height: 60vh; }
+  .lb-prev, .lb-next { top: 100%; transform: none; margin-top: 8px; }
+  .lb-prev { left: 0; }
+  .lb-next { right: 0; }
+  .lb-count { margin-top: 22px; }
+}
+
+/* 시스템에서 '애니메이션 줄이기'를 켠 사람에게는 효과를 끔 */
+@media (prefers-reduced-motion: reduce) {
+  .reveal, .reveal.show { opacity: 1; transform: none; transition: none; }
+  .hero-text .logo-img, .hero-text p { animation: none; }
+  .fc-track { animation: none; }
+  header .menu a, header.open .menu a, .float-card, .lightbox { transition: none; }
+}
+
+/* 12. 메인에서 뭘 파는지 보이게: SHOP NOW 버튼, 대표 상품 3개, 브랜드 소개 */
+.shop-now {
+  display: inline-block; margin-top: clamp(20px, 2vw, 28px);
+  padding: 13px 30px; border: 1px solid var(--text);
+  background: var(--text); color: #fff;
+  font-size: 13px; letter-spacing: 3px; text-decoration: none;
+  animation: fadeUp 1.2s ease 0.6s both;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+.shop-now:hover { background: #fff; color: var(--text); }
+.featured {
+  padding: clamp(72px, 10vw, 120px) clamp(16px, 3vw, 24px) clamp(24px, 4vw, 48px);
+  max-width: 1100px; margin: 0 auto;
+}
+.feat-more { text-align: center; margin-top: clamp(32px, 4vw, 48px); }
+.feat-more a, .about-link {
+  display: inline-block; padding-bottom: 4px;
+  font-size: 13px; letter-spacing: 3px; color: var(--text); text-decoration: none;
+  border-bottom: 1px solid var(--text);
+}
+.feat-more a:hover { color: var(--sale); border-color: var(--sale); }
+.about {
+  max-width: 720px; margin: 0 auto;
+  padding: clamp(24px, 4vw, 48px) clamp(20px, 6vw, 40px) 0;
+  text-align: center;
+}
+.about h2 { margin-bottom: clamp(20px, 3vw, 32px); }
+.about p {
+  font-size: clamp(15px, 0.3vw + 13px, 17px); line-height: 1.9; color: #333;
+  word-break: keep-all;
+}
+.about .about-en {
+  margin-top: 18px;
+  font-family: var(--font-display); text-transform: uppercase;
+  font-size: clamp(12px, 0.3vw + 10px, 14px); letter-spacing: 1.5px; color: var(--dark);
+}
+@media (prefers-reduced-motion: reduce) {
+  .shop-now { animation: none; }
+}
+
+/* 13. 글꼴 통일: 영어 라벨은 전부 Archivo Black 대문자, 한국어는 Pretendard (되돌리기: verish-backup-before-font.html) */
+.hero-text p, .shop-now, .feat-more a, .fc-marquee, .back-top, .foot-links h4, .nl-label,
+.info-model, .info-spec, .lineup-count, .lineup-hint, .detail-cat, .lb-count, .back-main, .filter-label {
+  font-family: var(--font-display); font-weight: 400; text-transform: uppercase;
+}
+.hero-text p { font-size: clamp(13px, 0.6vw + 9px, 18px); letter-spacing: 2px; margin-top: 6px; }
+.shop-now, .feat-more a { font-size: 12px; letter-spacing: 2px; }
+.fc-marquee { font-size: 11px; letter-spacing: 1px; }
+.back-top { font-size: 12px; letter-spacing: 1.5px; }
+.foot-links h4, .nl-label { font-size: 11px; letter-spacing: 1.5px; }
+.info-model { font-size: 12px; letter-spacing: 2px; }
+.info-spec { font-size: 14px; letter-spacing: 0.5px; }
+.back-main { font-size: 12px; letter-spacing: 1.5px; }
+/* Pretendard 굵기 위계: 본문 400, 상품명·버튼 600, 가격 800 */
+.detail-panel .detail-name { font-weight: 600; }
+.price, .detail-now, .cart-sum { font-weight: 800; }
+.price, .detail-price, .cart-price, .cart-sum, .cart-total, s { font-variant-numeric: tabular-nums; }
+header .icons a, .float-btn, .nl-send { font-weight: 600; }
+
+/* 14. 첫 화면 문구: 사진 위 흰 바닥(신발과 머리 사이)에 검정 글씨, 처음 한 번 아래에서 올라옴 */
+.brand-hero { position: relative; }
+.brand-copy {
+  position: absolute; left: 37%; top: 13vh; max-width: 30vw;   /* 구두 끝(사진 폭의 약 32%)과 머리카락(약 64%) 사이 */
+  color: var(--text); text-shadow: 0 0 18px rgba(255, 255, 255, 0.6);   /* 아주 옅은 흰 그림자: 머리카락 근처에서도 읽히게 */
+  pointer-events: none;
+}
+.bc-label {
+  font-family: var(--font-display); font-size: clamp(10px, 0.5vw + 6px, 13px);
+  letter-spacing: 3px; text-transform: uppercase;
+}
+.bc-title {
+  margin: 10px 0 14px;
+  font-family: var(--font-display); font-weight: 400;
+  font-size: clamp(40px, 4.4vw, 88px); line-height: 0.92; letter-spacing: -1px;
+}
+.bc-sub { font-size: clamp(14px, 0.4vw + 12px, 18px); font-weight: 400; }
+.brand-copy > * { animation: fadeUp 1s ease both; }
+.brand-copy .bc-title { animation-delay: 0.15s; }
+.brand-copy .bc-sub { animation-delay: 0.3s; }
+@media (max-width: 768px) {
+  .brand-copy { left: 6vw; top: 84px; max-width: 88vw; }
+  .bc-title { font-size: clamp(40px, 12vw, 80px); margin: 8px 0 10px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .brand-copy > * { animation: none; }
+}
+
+/* 16. 세 명 사진: 머리부터 신발 끝까지 다 보이게 (머리글 아래부터, 사진 비율 그대로 오른쪽 아래에 맞춤) */
+.hero-img {
+  inset: auto 0 0 auto; top: 64px;
+  height: calc(100% - 64px);
+  object-fit: contain; object-position: right bottom;
+}
+
+/* 15. 휴대폰·태블릿(768px 이하): 두 사진을 잘리지 않게 가로 폭에 맞춰 전신이 보이게, 글씨는 사진과 겹치지 않게 사진 위·아래 흰 여백에 */
+@media (max-width: 768px) {
+  .brand-hero {
+    height: auto; min-height: 0;
+    display: flex; flex-direction: column;
+    padding-top: 84px;   /* 머리글 상자 아래부터 */
+  }
+  .brand-copy {
+    position: static; max-width: none; order: -1;   /* 글씨를 사진 위로 */
+    padding: 4px 6vw 20px;
+    text-shadow: none;
+  }
+  .bc-title { font-size: clamp(36px, 11vw, 72px); margin: 8px 0 10px; }
+  .brand-img {
+    height: auto; aspect-ratio: 3 / 2;   /* 원래(16:9)보다 살짝 높게: 양 끝만 조금 잘리고 구두~얼굴은 다 보임 */
+    object-fit: cover; object-position: 55% center;
+  }
+  .hero {
+    height: auto; min-height: 0;
+    display: flex; flex-direction: column; align-items: stretch;
+    padding: 48px 0 56px;
+  }
+  .hero::after { display: none; }   /* 글씨가 사진 아래로 가서 흰 덮개가 필요 없음 */
+  .hero-img {
+    position: static; width: 100%; height: auto;
+    aspect-ratio: 1 / 1; object-fit: cover; object-position: 90% top;   /* 사진 오른쪽의 세 명만 크게 */
+  }
+  .hero-text { max-width: none; padding: 28px 6vw 0; }
+  .logo-img { width: min(100%, 420px); }
+}
+
+/* 17. 사진 상자: 넓은 가로 화면은 화면 가득, 세로로 긴 화면은 사진 비율대로 + 화보 두 장을 사진 속 빈 곳(구두와 허리 사이 위)에 */
+.brand-photo { position: relative; height: 100%; }
+@media (min-width: 769px) and (max-aspect-ratio: 1/1) {
+  /* 세로로 긴 PC 창도 휴대폰처럼: 문구는 사진 위 흰 여백, 사진은 누운 전신이 보이게 */
+  .brand-hero { height: auto; min-height: 0; display: flex; flex-direction: column; padding-top: 96px; }
+  .brand-copy { position: static; max-width: none; order: -1; padding: 8px 8vw 28px; text-shadow: none; }
+  .bc-title { font-size: clamp(48px, 9vw, 96px); }
+  .brand-img { height: auto; aspect-ratio: 3 / 2; object-fit: cover; object-position: 55% center; }
+}
+@media (max-width: 768px), (max-aspect-ratio: 1/1) {
+  .brand-photo { position: relative; height: auto; }
+  .float-card, .float-card:not(.folded) {
+    position: absolute; left: 34%; top: 3%; right: auto; bottom: auto;
+    width: 31%; height: 72%;
+    --fc-w: 62%; --fc-dx: 38%; --fc-dy: 18%;
+  }
+  .fc-sheet { width: var(--fc-w); }
+  .fc-front { left: var(--fc-dx); top: var(--fc-dy); }
+  .fc-bar { height: clamp(22px, 3vw, 34px); }
+  .fc-toggle { width: clamp(22px, 3vw, 34px); font-size: clamp(11px, 1.4vw, 15px); }
+  .fc-marquee { font-size: clamp(8px, 1.1vw, 11px); }
+  .float-card.folded { left: auto; top: auto; right: 8px; bottom: 8px; width: auto; height: auto; }
+}
+
+/* 18. 최종 점검에서 고친 것 */
+.styles h2 { padding-right: 8%; }   /* 사진 줄이 왼쪽 여백(8%)만 있어서 제목이 오른쪽으로 치우치던 것 바로잡기 */
+@media (max-width: 768px) {
+  .lineup-info { margin-top: 20px; }   /* 휴대폰: "DRAG TO TURN" 안내와 모델 이름이 붙어 보이던 것 띄우기 */
+}
+</style>
+</head>
+<body>
+  <div class="scroll-progress"></div>
+  <header>
+  <div class="hd-left">
+    <button type="button" class="burger" aria-label="메뉴" aria-expanded="false">☰</button>
+    <a href="#" class="brand"><img src="img/logo.png" alt="Verish project" class="header-logo"></a>
+    <span class="hd-clock"></span>
+  </div>
+  <nav class="menu" aria-label="메뉴">
+    <a href="#" class="menu-shop" data-filter="new">Shop</a>
+    <a href="#" data-filter="new">New Arrivals</a>
+    <a href="#" data-filter="bra">Bra</a>
+    <a href="#" data-filter="lounge">Lounge</a>
+    <a href="#" data-filter="sale">Sale</a>
+    <a href="#" data-goto="lineup">Lineup</a>
+    <a href="#" data-goto="styles">Style Ideas</a>
+    <a href="#" data-goto="about">About</a>
+    <a href="#" data-help="notice">Help</a>
+  </nav>
+  <div class="icons">
+    <a href="#" data-open="search">검색</a>
+    <a href="#" data-open="my">MY</a>
+    <a href="#" data-open="cart">장바구니<span class="cart-count">0</span></a>
+  </div>
+</header>
+
+  <section class="brand-hero main-only">
+    <div class="brand-photo">   <!-- 사진과 화보 팝업을 한 상자에: 세로로 긴 화면에선 팝업이 사진 속 빈 곳을 따라감 -->
+      <img class="brand-img" src="img/brand1.jpg" alt="편안한 차림으로 누워 있는 베리시 모델">
+    <aside class="float-card main-only" aria-label="베리시 소식">
+    <button type="button" class="fc-sheet fc-back" aria-label="뒤에 있는 화보를 앞으로"><img src="img/popup2.jpg" alt="베리시 Vol. 01 화보 (의자에 앉은 모델)"></button>
+    <div class="fc-sheet fc-front">
+    <div class="fc-bar">
+      <div class="fc-marquee"><div class="fc-track"><span>veRish Vol. 01 Slow Morning · Wear what feels right · veRish Vol. 01 Slow Morning · Wear what feels right · </span><span aria-hidden="true">veRish Vol. 01 Slow Morning · Wear what feels right · veRish Vol. 01 Slow Morning · Wear what feels right · </span></div></div>
+      <button type="button" class="fc-toggle" aria-label="접기" aria-expanded="true">↙</button>
+    </div>
+    <div class="fc-photo"><img src="img/popup.jpg" alt="베리시 Vol. 01 화보 (새틴 셋업)"></div>
+    </div>
+    </aside>
+    </div>
+    <!-- 첫 화면 문구: 아래 세 줄의 글자만 바꾸면 돼요 (<br>은 줄바꿈) -->
+    <div class="brand-copy">
+      <p class="bc-label">veRish VOL.01 — 2026</p>
+      <h1 class="bc-title">NO DRESS<br>CODE.</h1>
+      <p class="bc-sub">입고 싶은 대로, 눕고 싶은 데서.</p>
+    </div>
+  </section>
+
+  <section class="hero main-only">
+    <img class="hero-img" src="img/hero.png" alt="베리시 옷을 입은 세 모델">
+    <div class="hero-text">
+      <img class="logo-img" src="img/logo.png" alt="veRish">
+      <p>Wear what feels right</p>
+      <a href="#shop" class="shop-now" data-filter="new">SHOP NOW</a>
+    </div>
+  </section>
+
+  <section class="products" id="shop">
+    <button type="button" class="back-main">← 메인으로</button>
+    <h2 class="shop-title">NEW ARRIVALS</h2>
+    <div class="filter-bar"><span class="filter-label"></span><button type="button" class="filter-reset">전체 보기</button></div>
+    <div class="grid">
+      <div class="item" data-category="lounge" data-sale="30"><div class="card"></div><p class="name">배색 하이넥 탑 &amp; 핑크 조거 세트</p><p class="price"><span class="sale">30%</span>39,000원<s>56,000원</s></p></div>
+      <div class="item" data-category="bra" data-sale="20"><div class="card"></div><p class="name">홀터 캐미 &amp; 리본 랩 조거 팬츠</p><p class="price"><span class="sale">20%</span>23,200원<s>29,000원</s></p></div>
+      <div class="item" data-category="lounge" data-sale="15"><div class="card"></div><p class="name">스쿱넥 슬림 티 &amp; 그레이 플레어 팬츠</p><p class="price"><span class="sale">15%</span>45,900원<s>54,000원</s></p></div>
+      <div class="item" data-category="bra" data-sale="25"><div class="card"></div><p class="name">레이스 홀터 캐미 &amp; 프릴 스커트</p><p class="price"><span class="sale">25%</span>26,250원<s>35,000원</s></p></div>
+      <div class="item" data-category="bra" data-sale="10"><div class="card"></div><p class="name">새틴 홀터 탑 &amp; 레이스 슬립 스커트</p><p class="price"><span class="sale">10%</span>35,100원<s>39,000원</s></p></div>
+      <div class="item" data-category="lounge" data-sale="30"><div class="card"></div><p class="name">하이넥 슬리브리스 &amp; 핑크 와이드 팬츠</p><p class="price"><span class="sale">30%</span>41,300원<s>59,000원</s></p></div>
+    </div>
+    <p class="empty-msg">찾는 상품이 없어요</p>
+  </section>
+
+  <!-- 대표 상품 3개: 상품 목록에서 자동으로 복사해 옴 (아래 스크립트의 featuredPicks 번호만 바꾸면 돼요) -->
+  <section class="featured main-only">
+    <h2>FEATURED</h2>
+    <div class="grid feat-grid"></div>
+    <p class="feat-more"><a href="#shop" data-filter="new">SHOP ALL →</a></p>
+  </section>
+
+  <section class="lineup main-only">
+    <div class="lineup-stage">
+      <div class="model" data-name="harin"></div>
+      <div class="model" data-name="seoyun"></div>
+      <div class="model" data-name="jia"></div>
+      <p class="lineup-hint">← DRAG TO TURN · CLICK TO SWITCH →</p>
+    </div>
+    <div class="lineup-info">
+      <p class="info-model"></p>
+      <p class="info-spec"></p>
+      <div class="lineup-nav">
+        <button class="lu-prev">←</button>
+        <button class="lu-next">→</button>
+        <span class="lineup-count"></span>
+      </div>
+    </div>
+  </section>
+
+  <section class="styles main-only">
+    <h2>STYLE IDEAS</h2>
+    <div class="row">
+      <img class="photo" src="img/p4.jpg" width="1200" height="800" loading="lazy" alt="스타일 아이디어 1">
+      <img class="photo" src="img/p5.jpg" width="675" height="1200" loading="lazy" alt="스타일 아이디어 2">
+      <img class="photo" src="img/p11.jpg" width="1143" height="1200" loading="lazy" alt="스타일 아이디어 3">
+      <img class="photo" src="img/p12.jpg" width="1200" height="800" loading="lazy" alt="스타일 아이디어 4">
+      <img class="photo" src="img/p10.jpg" width="675" height="1200" loading="lazy" alt="스타일 아이디어 5">
+      <img class="photo shorter" src="img/p6.jpg" width="960" height="1200" loading="lazy" alt="스타일 아이디어 6">
+    </div>
+    <div class="arrows">
+  <button class="prev">←</button>
+  <button class="next">→</button>
+</div>
+  </section>
+
+  <section class="about main-only">
+    <h2>ABOUT veRish</h2>
+    <p>veRish는 집에서 입던 그대로 문밖에 나가도 어색하지 않은 옷을 만들어요. 몸에 편하게 맞는 라운지웨어를 스트릿 무드로, 핑크와 그레이 같은 부드러운 색으로 풀어내요. 매일 손이 가는 기본이 되는 게 목표예요.</p>
+    <p class="about-en">Wear what feels right — at home, and out the door.</p>
+  </section>
+
+  <p class="back-top-wrap"><a href="#" class="back-top">Back to Top…</a></p>
+  <footer>
+  <div class="foot-left">
+    <div class="foot-mark">
+      <pre class="foot-ascii" role="img" aria-label="veRish">                                                                                                                                                                                  .
+                                                                                                                                                                               .JY5J^
+                                                                                                                           :J5JJ7.                                            .PY?J?Y
+                                                                                                                         .Y?PJYJJ7                                            ~5Y?JJJ.
+                                                                         :~!?YJPPY5YJPY7JY5YJ7!^                         JJ7PY5YJ!                                            Y7PJ55J
+                                                                    .~JJYYYYPPJP75PJYY?YY?J?5JYY757.                     77PJ5Y5~                                             5Y5JJ?!
+                                                                   !Y?7J77YPJYJ7PPJJPY5575JJ?J57JPY?Y.                                                                       .?PYP5J
+                                                                   !JPP?JYPJP5:             ^7YJJJPYYJ:                                                                      !P75?YJ
+                                              ^!Y7J?7:              .:: YJ5Y5JJ                ~JJ55Y57                                                                      Y?YPYJ!
+                                           ~J7PYJ7YYJPJ.                ?JJYPJJ                 ~?55?YJ                                              ^JJ?~                   YJYY5P
+                                         !JYYJ5J?JP5JJP5                YJY5?YY                :5?Y??YY                  .~~^                      ^JJJP7J5                :Y55YJJJ         .!?Y?5.
+  !YYJ!                                .7JY5JJ?: .7?5YJJ                JJ5YP?Y              ^YPYJYJ7Y:                ~PJYPJ~                    5YYY57YJ~               ^Y5JPJY5!       :J5J7P7J5
+.?JJP5YP            ::.               :YJ5JJ5:   ^5YJ5Y~                5?55JYP           ^YY77YYPYYJ.                7YYPJ?J^                   YP7JJ?PJ:               !?JPJJJPP      :5JP?5JP57P
+~PYJYJPP          ~YJYYY             :JY5Y57.  .?5YJPY!                 P5PYJY!       :!5Y?Y7YJJJ??:                  7PJJ5JJ                   !JP5P5J^               .JYYJ5?JJJJ     ?Y?J5?JP?YYJ
+~JYPY77~         :5J5?JP~            ??55JP~ ^YJYPYYY:                 ~??5JY5  ~JY5YJ5Y7PY777Y5~                    .J5JJJ5J                  ~?55PJ5Y               ~5YJJ5?55JJ!   .J?5J5Y~PJ7JY5            :7~
+ J577J57         7JYY5?5?           ^JPPJJJ7YYP5Y?Y:                   PYJJYYJ ^J7557?77J?YJP~                       ~J55?J7~                :5JJ5JJ5YJ?            :JYPY?J?75J7Y   ^YYJ7P7 .5YJYY!          .J7PJ
+ 5J55JJ5        5JJP7J5J5~          J5J5YPY?P77J~          .?YY~       YPJ?YY!  YY?5JJY?P5PYPP~                      7PP57YP:              ^YPJPPPJY?JPYY.        .?5J5PJ7:Y55Y5J  ?P5J55^  ~J5JJP!        .?7577:
+ .?Y5PJ5~      Y??777JJJJ5J^    :~?YYY5JY5J?7!.          .J5YY5:      ~5JJYJY.   ^:::^?J5Y5?5YJJJ^                   !7Y7YJY:            ~5JYYPP. !JY5Y?YP^      75JPPY5: !55JPP?.JJJ7JJ.   ^Y7JYY5      :?PP5YJ:
+  !JJ55JY     5PJJJJ:.Y5?JJJJJ55JYJJYJ?YPJP           .!PJJ5YJ:       5JYJYPY           ~7J5JPJY55PY:                ~JPP7J?!         .7YPJPP5~    :Y55J?P5~   7Y75JY7!   7JPJY5?Y5YJ7J      JJYPJY5?7JJJ?J7JJY
+   JJ55YJ7   JJ7??5:   ^YJ5J77JP75Y^:J?PPYJ5~.   .:!J5P5PY5?!         7J5JPPY             .7J5J?J?JJ7Y?:              JYJJJ5Y      .!YJ55?Y5!        YJ5JPYY~??75Y7JJ.    JJJYJJJ7555!       :PJJY7J7J7JPPJJ?:
+   .?JYJPP..YPY5YJ.        :::.      !JPYYJ7P?JYYJYYYYY5YJ~           PPPJJYJ                ^?5YY5JJYY?J7:           75557JJP~~!JY?J5JYY5!           !Y?Y?5YP?PY5J.      PYJJYY?P75^         .PJYJJJYJ5?Y7.
+    !YY?JJPJ?JP7P                     ^Y5JJJY5JJ7J55Y?Y!.             PJJPP5J.                 .!J55YP?JYJ5J7:         ?YJ7YYYJJJ5P5?JJ5~             ^PYPJPY5JJ?.        ?J5JJJ75Y:             ^!7??!^.
+     JJJ?5JY?J5!                        :7?Y5Y?5JPJ!:                 JY5?Y5YY.                   :7JPPP5JJJJ??!        7YY5PY?JYJ?5P7.           .~5555J57P5J!           !7Y5YJJY
+     JYYJ5JPPP:                                                        7JJ7J?!                       :7J7J77YPP~          ~P?55PJJ!.           :55Y5?J7JJJJJ:             .?PY7P^
+     ^Y5Y75Y~                                                                                            .:^:.                                .J55YJJY?7Y~                  ::.
+       .::                                                                                                                                     ?JYJYYJ~
+                                                                                                                                                 ::.</pre>
+      <img class="foot-cat" src="img/cat.png" width="540" height="600" loading="lazy" alt="글자로 그린 핑크 고양이">
+    </div>
+    <p class="foot-logo">veRish</p>
+    <form class="newsletter" novalidate>
+      <label class="nl-label" for="nl-email">Newsletter:</label>
+      <div class="nl-row">
+        <input id="nl-email" class="nl-input" type="email" placeholder="이메일 주소" autocomplete="email">
+        <button type="submit" class="nl-send" aria-label="구독 신청">↵</button>
+      </div>
+      <label class="nl-agree"><input type="checkbox" class="nl-check"><span>I agree to Privacy &amp; Cookies policies.</span></label>
+      <p class="nl-msg" aria-live="polite"></p>
+    </form>
+  </div>
+  <div class="foot-links">
+    <div>
+      <h4>Shop</h4>
+      <a href="#" data-filter="new">New Arrivals</a><a href="#" data-filter="bra">Bra</a><a href="#" data-filter="lounge">Lounge</a><a href="#" data-filter="sale">Sale</a>
+    </div>
+    <div>
+      <h4>Help</h4>
+      <a href="#" data-help="notice">공지사항</a><a href="#" data-help="delivery">배송 안내</a><a href="#" data-help="return">교환·반품</a><a href="#" data-help="center">고객센터</a>
+    </div>
+    <div>
+      <h4>Connect</h4>
+      <a href="#" data-help="soon">Instagram</a><a href="#" data-help="soon">Lookbook</a><a href="#" data-goto="lineup">Lineup</a>
+    </div>
+  </div>
+  <div class="foot-bottom">
+    <p>© 2026 veRish project · 개인 학습용 페이지입니다</p>
+    <p>®/™/© veRish</p>
+  </div>
+</footer>
+
+  <button type="button" class="float-btn" data-open="benefit">혜택</button>
+
+  <!-- 열리는 판들 (한 번에 하나만 열림) -->
+  <div class="backdrop"></div>
+
+  <div class="panel search-panel" data-panel="search" role="search">
+    <input type="search" class="search-input" placeholder="상품 이름으로 검색 (예: 레이스, 팬츠)" aria-label="상품 검색">
+    <button type="button" class="panel-close" aria-label="닫기">✕</button>
+  </div>
+
+  <div class="panel my-panel" data-panel="my">
+    <div class="panel-head"><h3>MY</h3><button type="button" class="panel-close" aria-label="닫기">✕</button></div>
+    <p>로그인 기능은 준비 중이에요.<br>조금만 기다려 주세요!</p>
+  </div>
+
+  <aside class="panel cart-panel" data-panel="cart" aria-label="장바구니">
+    <div class="panel-head"><h3>CART</h3><button type="button" class="panel-close" aria-label="닫기">✕</button></div>
+    <p class="cart-empty">장바구니가 비어 있어요</p>
+    <ul class="cart-list"></ul>
+    <div class="cart-total"><span>합계</span><span class="cart-sum">0원</span></div>
+  </aside>
+
+  <div class="panel modal-panel" data-panel="modal" role="dialog" aria-modal="true">
+    <button type="button" class="panel-close" aria-label="닫기">✕</button>
+    <h3 class="modal-title"></h3>
+    <p class="modal-big"></p>
+    <p class="modal-text"></p>
+    <button type="button" class="modal-ok">확인</button>
+  </div>
+
+  <div class="panel detail-panel" data-panel="detail" role="dialog" aria-modal="true" aria-label="상품 상세">
+    <button type="button" class="panel-close" aria-label="닫기">✕</button>
+    <div class="detail-photo"><img class="detail-img" alt=""></div>
+    <div class="detail-info">
+      <p class="detail-cat"></p>
+      <h3 class="detail-name"></h3>
+      <p class="detail-price"><span class="sale detail-sale"></span><span class="detail-now"></span><s class="detail-orig"></s></p>
+      <p class="detail-desc"></p>
+
+      <p class="detail-label">SIZE</p>
+      <div class="size-btns">
+        <button type="button" data-size="S">S</button>
+        <button type="button" data-size="M">M</button>
+        <button type="button" data-size="L">L</button>
+      </div>
+      <p class="detail-warn">사이즈를 골라 주세요</p>
+
+      <p class="detail-label">QUANTITY</p>
+      <div class="qty">
+        <button type="button" class="qty-minus" aria-label="수량 빼기">−</button>
+        <span class="qty-num">1</span>
+        <button type="button" class="qty-plus" aria-label="수량 더하기">+</button>
+      </div>
+
+      <div class="detail-actions">
+        <button type="button" class="btn-cart">장바구니 담기</button>
+        <button type="button" class="btn-buy">바로 구매</button>
+      </div>
+
+      <details class="detail-more">
+        <summary>상품 정보</summary>
+        <p>소재·세탁 정보는 준비 중이에요. (연습용 안내)</p>
+      </details>
+      <details class="detail-more">
+        <summary>배송·교환 안내</summary>
+        <p class="detail-ship"></p>
+      </details>
+    </div>
+  </div>
+
+  <div class="toast" role="status" aria-live="polite"></div>
+  <div class="lightbox" role="dialog" aria-modal="true" aria-label="스타일 아이디어 크게 보기" aria-hidden="true">
+    <div class="lb-frame">
+      <img class="lb-img" alt="">
+      <button type="button" class="lb-close" aria-label="닫기">✕</button>
+      <button type="button" class="lb-prev" aria-label="이전 사진">←</button>
+      <button type="button" class="lb-next" aria-label="다음 사진">→</button>
+      <p class="lb-count"></p>
+    </div>
+  </div>
+
+<script>
+// 스타일 아이디어 끝없이 이어지게: 사진 묶음을 앞뒤로 한 벌씩 자동 복제 (HTML엔 원본만 적으면 됨)
+const styleRow = document.querySelector('.row');
+const originalPhotos = [...styleRow.querySelectorAll('.photo')];
+const makeCopy = img => {
+  const c = img.cloneNode(true);
+  c.classList.add('clone');
+  c.alt = '';
+  c.setAttribute('aria-hidden', 'true');
+  return c;
+};
+originalPhotos.slice().reverse().forEach(img => styleRow.prepend(makeCopy(img)));
+originalPhotos.forEach(img => styleRow.append(makeCopy(img)));
+
+// 메인의 FEATURED: 상품 목록에서 3개를 골라 복사 (번호는 0부터: 0=첫 번째 상품)
+const featuredPicks = [0, 2, 5];
+const featGrid = document.querySelector('.feat-grid');
+const shopItems = document.querySelectorAll('.products .item');
+featuredPicks.forEach(i => {
+  const src = shopItems[i];
+  if (!src) return;
+  const copy = src.cloneNode(true);
+  const srcCard = getComputedStyle(src.querySelector('.card'));
+  const card = copy.querySelector('.card');
+  card.style.backgroundImage = srcCard.backgroundImage;   // 원래 상품 사진 그대로
+  card.style.backgroundColor = srcCard.backgroundColor;
+  copy.classList.add('feat-item');
+  copy.setAttribute('tabindex', '0');
+  copy.setAttribute('role', 'button');
+  copy.addEventListener('click', e => { e.stopPropagation(); openDetail(i); });
+  copy.addEventListener('keydown', e => {
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openDetail(i); }
+  });
+  featGrid.appendChild(copy);
+});
+
+const targets = document.querySelectorAll('.item, h2, .photo, .lineup, footer');
+targets.forEach(el => el.classList.add('reveal'));
+document.querySelectorAll('.item').forEach((el, i) => {
+  el.style.transitionDelay = (i % 3) * 0.15 + 's';
+});
+// 스타일 아이디어 사진은 0.15초씩 차례로 떠오름 (3장마다 다시 처음부터)
+document.querySelectorAll('.photo').forEach((el, i) => {
+  el.style.transitionDelay = (i % 3) * 0.15 + 's';
+  // 사진을 다 읽으면 가로가 더 긴지 보고 landscape를 붙임 (가로 사진은 조금 작게)
+  const markShape = () => el.classList.toggle('landscape', el.naturalWidth > el.naturalHeight);
+  if (el.complete && el.naturalWidth) markShape();
+  else el.addEventListener('load', markShape, { once: true });
+});
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      entry.target.classList.add('show');
+      observer.unobserve(entry.target);
+    }
+  });
+}, { threshold: 0.2 });
+targets.forEach(el => observer.observe(el));
+// 스크롤할 때: 머리글 그림자, 진행 막대, 첫 화면 패럴랙스
+const headerEl = document.querySelector('header');
+const progressBar = document.querySelector('.scroll-progress');
+const fadeLayers = [
+  { section: document.querySelector('.hero'), layers: [
+    { el: document.querySelector('.hero-img'), move: 0.1 },
+    { el: document.querySelector('.hero-text'), move: 0.15 }
+  ] }
+];
+const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+let scrollTicking = false;
+function onScroll() {
+  // 먼저 위치를 모두 읽고, 그다음에 한꺼번에 바꿔야 스크롤이 버벅이지 않음
+  const y = window.scrollY;
+  const max = document.documentElement.scrollHeight - window.innerHeight;
+  const off = reduceMotion.matches || document.body.classList.contains('shop-mode');
+  const sizes = fadeLayers.map(({ section }) => ({ top: section.offsetTop, h: section.offsetHeight }));
+
+  headerEl.classList.toggle('scrolled', y > 10);
+  progressBar.style.width = (max > 0 ? (y / max) * 100 : 0) + '%';
+  // 두 번째 화면(세 명 사진·로고·부제)만: 내릴수록 천천히 올라가며 흐려짐 (첫 화면 사진은 그대로)
+  fadeLayers.forEach(({ section, layers }, i) => {
+    const { top, h } = sizes[i];
+    // 화면 위쪽이 이 구역에 들어선 뒤부터 0 → 1 (구역이 거의 다 올라가면 1)
+    const p = off ? 0 : Math.min(Math.max((y - top) / (h * 0.85), 0), 1);
+    if (p === section._p) return;   // 바뀐 게 없으면 건드리지 않음
+    section._p = p;
+    layers.forEach(({ el, move }) => {
+      if (p === 0) { el.style.transform = ''; el.style.opacity = ''; el.style.filter = ''; return; }
+      el.style.transform = `translate3d(0, ${(-p * h * move).toFixed(1)}px, 0)`;   // 살짝 위로
+      el.style.opacity = (1 - p).toFixed(3);
+      el.style.filter = `blur(${(p * 8).toFixed(2)}px)`;
+    });
+  });
+  scrollTicking = false;
+}
+window.addEventListener('scroll', () => {
+  if (!scrollTicking) {
+    scrollTicking = true;
+    requestAnimationFrame(onScroll);
+  }
+}, { passive: true });
+window.addEventListener('resize', onScroll);
+onScroll();
+const row = styleRow;
+// 줄 안에서 사진의 위치(px)
+const posInRow = el => el.getBoundingClientRect().left - row.getBoundingClientRect().left + row.scrollLeft;
+// 원본 묶음 근처에 있도록, 같은 그림이 보이는 자리로 몰래 옮김 (앞뒤 복제본이 똑같아서 티가 안 남)
+function wrapRow() {
+  const start = posInRow(originalPhotos[0]);
+  const setWidth = posInRow(originalPhotos[originalPhotos.length - 1].nextElementSibling) - start;
+  if (setWidth <= 0) return;
+  let x = row.scrollLeft;
+  if (x < start - setWidth / 2) x += setWidth;
+  else if (x >= start + setWidth / 2) x -= setWidth;
+  else return;
+  row.scrollLeft = x;
+}
+function startAtFirst() {
+  const start = posInRow(originalPhotos[0]);
+  if (start > 0) row.scrollLeft = start;
+}
+startAtFirst();
+window.addEventListener('load', startAtFirst);
+window.addEventListener('resize', wrapRow);
+// 스크롤이 멈추면 정리, 끝에 너무 가까워지면 바로 정리
+let rowIdle = null;
+row.addEventListener('scroll', () => {
+  const max = row.scrollWidth - row.clientWidth;
+  if (row.scrollLeft < 40 || row.scrollLeft > max - 40) wrapRow();
+  clearTimeout(rowIdle);
+  rowIdle = setTimeout(wrapRow, 150);
+}, { passive: true });
+document.querySelector('.next').addEventListener('click', () => { wrapRow(); row.scrollBy({ left: 400, behavior: scrollBehavior() }); });
+document.querySelector('.prev').addEventListener('click', () => { wrapRow(); row.scrollBy({ left: -400, behavior: scrollBehavior() }); });
+
+// 3초마다 저절로 다음 사진으로 (마우스·손가락이 올라가 있거나, 구역이 안 보이거나, 탭이 숨겨지면 멈춤)
+let autoTimer = null, rowHover = false, rowTouch = false, rowInView = false;
+function nextPhoto() {
+  wrapRow();
+  const x = row.scrollLeft;
+  const next = [...row.children].map(posInRow).find(p => p > x + 2);
+  if (next !== undefined) row.scrollTo({ left: next, behavior: 'smooth' });
+}
+function canAutoPlay() {
+  return !reduceMotion.matches && !rowHover && !rowTouch && rowInView && !document.hidden && !lbOpen
+    && !document.body.classList.contains('shop-mode');
+}
+function restartAutoPlay() {
+  clearInterval(autoTimer);
+  autoTimer = null;
+  if (canAutoPlay()) autoTimer = setInterval(() => (canAutoPlay() ? nextPhoto() : restartAutoPlay()), 3000);
+}
+row.addEventListener('mouseenter', () => { rowHover = true; restartAutoPlay(); });
+row.addEventListener('mouseleave', () => { rowHover = false; restartAutoPlay(); });
+row.addEventListener('touchstart', () => { rowTouch = true; restartAutoPlay(); }, { passive: true });
+row.addEventListener('touchend', () => { rowTouch = false; restartAutoPlay(); }, { passive: true });
+row.addEventListener('touchcancel', () => { rowTouch = false; restartAutoPlay(); }, { passive: true });
+// 직접 넘기면 3초를 처음부터 다시 셈
+row.addEventListener('wheel', restartAutoPlay, { passive: true });
+document.querySelectorAll('.arrows button').forEach(b => b.addEventListener('click', restartAutoPlay));
+new IntersectionObserver(entries => {
+  rowInView = entries[0].isIntersecting;
+  restartAutoPlay();
+}, { threshold: 0.3 }).observe(row);
+document.addEventListener('visibilitychange', restartAutoPlay);
+reduceMotion.addEventListener('change', restartAutoPlay);
+
+// 사진을 누르면 크게 보기 (←/→·밀기로 넘기고, 끝에서 처음으로 이어짐)
+const lightbox = document.querySelector('.lightbox');
+const lbImg = lightbox.querySelector('.lb-img');
+const lbCount = lightbox.querySelector('.lb-count');
+let lbOpen = false, lbIndex = 0, lbReturnFocus = null;
+function showLightbox(i) {
+  const n = originalPhotos.length;
+  lbIndex = (i + n) % n;
+  const src = originalPhotos[lbIndex];
+  lbImg.src = src.getAttribute('src');
+  lbImg.alt = src.alt;
+  lbCount.textContent = `${lbIndex + 1} / ${n}`;
+}
+function openLightbox(i) {
+  closePanel();
+  setBurger(false);
+  lbReturnFocus = document.activeElement;
+  showLightbox(i);
+  lbOpen = true;
+  lightbox.classList.add('on');
+  lightbox.setAttribute('aria-hidden', 'false');
+  document.body.classList.add('lb-open');
+  restartAutoPlay();
+  lightbox.querySelector('.lb-close').focus();
+}
+function closeLightbox() {
+  if (!lbOpen) return;
+  lbOpen = false;
+  lightbox.classList.remove('on');
+  lightbox.setAttribute('aria-hidden', 'true');
+  document.body.classList.remove('lb-open');
+  restartAutoPlay();
+  if (lbReturnFocus) lbReturnFocus.focus({ preventScroll: true });
+}
+// 원본 사진은 키보드로도 열 수 있게 (복제본은 같은 원본으로 열림)
+originalPhotos.forEach(p => { p.tabIndex = 0; p.setAttribute('role', 'button'); });
+const photoIndex = el => originalPhotos.findIndex(p => p.getAttribute('src') === el.getAttribute('src'));
+// 끌어서 넘긴 건 클릭으로 치지 않음
+let rowDownX = 0, rowDownScroll = 0;
+row.addEventListener('pointerdown', e => { rowDownX = e.clientX; rowDownScroll = row.scrollLeft; });
+row.addEventListener('click', e => {
+  const photo = e.target.closest('.photo');
+  if (!photo) return;
+  if (Math.abs(e.clientX - rowDownX) > 8 || Math.abs(row.scrollLeft - rowDownScroll) > 8) return;
+  openLightbox(photoIndex(photo));
+});
+row.addEventListener('keydown', e => {
+  const photo = e.target.closest('.photo');
+  if (photo && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); openLightbox(photoIndex(photo)); }
+});
+lightbox.querySelector('.lb-prev').addEventListener('click', () => showLightbox(lbIndex - 1));
+lightbox.querySelector('.lb-next').addEventListener('click', () => showLightbox(lbIndex + 1));
+lightbox.querySelector('.lb-close').addEventListener('click', closeLightbox);
+// 사진 바깥(빈 배경)을 누르면 닫기
+let lbSwiped = false;
+lightbox.addEventListener('click', e => { if (e.target === lightbox && !lbSwiped) closeLightbox(); lbSwiped = false; });
+document.addEventListener('keydown', e => {
+  if (!lbOpen) return;
+  if (e.key === 'Escape') closeLightbox();
+  else if (e.key === 'ArrowLeft') showLightbox(lbIndex - 1);
+  else if (e.key === 'ArrowRight') showLightbox(lbIndex + 1);
+});
+// 손가락으로 옆으로 밀어 넘기기
+let lbStartX = null;
+lightbox.addEventListener('pointerdown', e => { lbStartX = e.clientX; lbSwiped = false; });
+lightbox.addEventListener('pointerup', e => {
+  if (lbStartX === null) return;
+  const dx = e.clientX - lbStartX;
+  lbStartX = null;
+  if (e.target.closest('button')) return;
+  if (Math.abs(dx) > 50) { lbSwiped = true; showLightbox(lbIndex + (dx < 0 ? 1 : -1)); }
+});
+const burger = document.querySelector('.burger');
+function setBurger(open) {
+  headerEl.classList.toggle('open', open);
+  burger.textContent = open ? '✕' : '☰';
+  burger.setAttribute('aria-expanded', open ? 'true' : 'false');
+}
+burger.addEventListener('click', e => {
+  e.stopPropagation();
+  closePanel();
+  setBurger(!headerEl.classList.contains('open'));
+});
+
+// ───── 버튼 동작 ─────
+const scrollBehavior = () => (reduceMotion.matches ? 'auto' : 'smooth');
+
+// 상품 목록 화면 ↔ 메인 (주소 끝에 #shop이 붙어서 뒤로가기로도 메인에 돌아옴)
+const shopTitles = { new: 'NEW ARRIVALS', bra: 'BRA', lounge: 'LOUNGE', sale: 'SALE', search: 'SEARCH' };
+function enterShop(titleKey) {
+  document.querySelector('.shop-title').textContent = shopTitles[titleKey] || shopTitles.new;
+  const wasShop = document.body.classList.contains('shop-mode');
+  document.body.classList.add('shop-mode');
+  if (location.hash !== '#shop') history.pushState({ shop: true }, '', '#shop');
+  if (!wasShop || titleKey !== 'search') window.scrollTo(0, 0);
+  onScroll();
+}
+function leaveShop(push = true) {
+  document.body.classList.remove('shop-mode');
+  if (push && location.hash === '#shop') history.pushState({}, '', location.pathname + location.search);
+  markActive(null);
+  window.scrollTo(0, 0);
+  onScroll();
+}
+window.addEventListener('popstate', () => {
+  if (location.hash === '#shop') {
+    if (!document.body.classList.contains('shop-mode')) { applyFilter('new'); enterShop('new'); }
+  } else if (document.body.classList.contains('shop-mode')) {
+    closePanel();
+    leaveShop(false);
+  }
+});
+document.querySelector('.back-main').addEventListener('click', () => {
+  if (location.hash === '#shop' && history.state && history.state.shop) history.back();
+  else leaveShop();
+});
+
+// 로고: 메인 맨 위로
+document.querySelector('.brand').addEventListener('click', e => {
+  e.preventDefault();
+  closePanel();
+  setBurger(false);
+  if (document.body.classList.contains('shop-mode')) leaveShop();
+  else window.scrollTo({ top: 0, behavior: scrollBehavior() });
+});
+
+// 1) 메뉴로 상품 거르기 (NEW = 전체, BRA·LOUNGE = 종류, SALE = 할인 20% 이상)
+const productsSection = document.querySelector('.products');
+const items = [...document.querySelectorAll('.products .item')];
+const filterBar = document.querySelector('.filter-bar');
+const filterLabel = document.querySelector('.filter-label');
+const emptyMsg = document.querySelector('.empty-msg');
+const filterNames = { bra: 'BRA', lounge: 'LOUNGE', sale: 'SALE (20% 이상 할인)' };
+
+function showItems(test, label) {
+  let count = 0;
+  items.forEach(item => {
+    const ok = test(item);
+    item.classList.toggle('hidden', !ok);
+    if (ok) { count++; item.classList.add('show'); }
+  });
+  emptyMsg.classList.toggle('on', count === 0);
+  filterBar.classList.toggle('on', !!label);
+  filterLabel.textContent = label ? `${label} · ${count}개` : '';
+}
+function markActive(key) {
+  document.querySelectorAll('[data-filter]').forEach(a => a.classList.toggle('active', !!key && a.dataset.filter === key));
+}
+function applyFilter(key) {
+  if (key === 'bra' || key === 'lounge') {
+    showItems(item => item.dataset.category === key, filterNames[key]);
+  } else if (key === 'sale') {
+    showItems(item => Number(item.dataset.sale) >= 20, filterNames.sale);
+  } else {
+    showItems(() => true, '');
+  }
+  markActive(key === 'new' ? 'new' : (filterNames[key] ? key : null));
+}
+document.querySelectorAll('[data-filter]').forEach(a => {
+  a.addEventListener('click', e => {
+    e.preventDefault();
+    closePanel();
+    setBurger(false);
+    applyFilter(a.dataset.filter);
+    searchInput.value = '';
+    enterShop(a.dataset.filter);
+  });
+});
+document.querySelector('.filter-reset').addEventListener('click', () => {
+  applyFilter('new');
+  searchInput.value = '';
+  document.querySelector('.shop-title').textContent = shopTitles.new;
+});
+
+// 2~6) 열리는 판: 검색, MY, 장바구니, 혜택·안내 팝업 (한 번에 하나만)
+const backdrop = document.querySelector('.backdrop');
+const searchInput = document.querySelector('.search-input');
+let openName = null;
+
+function openPanel(name) {
+  closePanel();
+  setBurger(false);
+  const panel = document.querySelector(`[data-panel="${name}"]`);
+  if (!panel) return;
+  panel.classList.add('on');
+  openName = name;
+  if (name === 'cart' || name === 'modal' || name === 'detail') {
+    backdrop.classList.add('on');
+    document.body.classList.add('locked');   // 열린 동안 뒤 페이지 스크롤 멈춤
+  }
+  if (name === 'search') setTimeout(() => searchInput.focus(), 50);
+}
+function closePanel() {
+  document.querySelectorAll('.panel.on').forEach(p => p.classList.remove('on'));
+  backdrop.classList.remove('on');
+  document.body.classList.remove('locked');
+  openName = null;
+}
+document.querySelectorAll('.panel-close, .modal-ok').forEach(btn => btn.addEventListener('click', closePanel));
+backdrop.addEventListener('click', closePanel);
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') { closePanel(); setBurger(false); }
+});
+// 바깥을 누르면 닫기
+document.addEventListener('click', e => {
+  if (openName && !e.target.closest('.panel') && !e.target.closest('[data-open]') && !e.target.closest('[data-help]')) closePanel();
+  if (headerEl.classList.contains('open') && !e.target.closest('header')) setBurger(false);
+});
+
+// 혜택·안내 팝업 내용 (여기서 문구를 고치면 돼요)
+const messages = {
+  benefit:  { title: 'WELCOME', big: '첫 구매 고객 10% 할인', text: '연습용 페이지라 실제 할인은 적용되지 않아요.' },
+  notice:   { title: 'NOTICE', big: '', text: '베리시 프로젝트는 개인 학습용으로 만든 연습 페이지예요. 실제 판매는 하지 않아요.' },
+  delivery: { title: 'DELIVERY', big: '', text: '주문 후 2~3일 안에 받아볼 수 있어요. 5만 원 이상 구매 시 무료배송. (연습용 안내)' },
+  return:   { title: 'RETURN', big: '', text: '받은 날로부터 7일 안에 교환·반품을 신청할 수 있어요. (연습용 안내)' },
+  center:   { title: 'HELP', big: '', text: '고객센터 운영 시간: 평일 10:00 – 17:00 (점심 12:00 – 13:00). (연습용 안내)' },
+  soon:     { title: 'COMING SOON', big: '', text: '준비 중이에요. 조금만 기다려 주세요.' }
+};
+function openMessage(key) {
+  const m = messages[key];
+  document.querySelector('.modal-title').textContent = m.title;
+  const big = document.querySelector('.modal-big');
+  big.textContent = m.big;
+  big.style.display = m.big ? '' : 'none';
+  document.querySelector('.modal-text').textContent = m.text;
+  openPanel('modal');
+}
+
+document.querySelectorAll('[data-open]').forEach(el => {
+  el.addEventListener('click', e => {
+    e.preventDefault();
+    e.stopPropagation();
+    const name = el.dataset.open;
+    if (openName === name || (name === 'benefit' && openName === 'modal')) { closePanel(); return; }
+    if (name === 'benefit') openMessage('benefit');
+    else openPanel(name);
+  });
+});
+document.querySelectorAll('[data-help]').forEach(a => {
+  a.addEventListener('click', e => {
+    e.preventDefault();
+    e.stopPropagation();
+    openMessage(a.dataset.help);
+  });
+});
+
+// 검색: 입력하는 대로 상품 이름으로 거르기
+searchInput.addEventListener('input', () => {
+  const word = searchInput.value.trim();
+  markActive(null);
+  if (!word) { showItems(() => true, ''); return; }
+  showItems(item => item.querySelector('.name').textContent.includes(word), `‘${word}’ 검색 결과`);
+  enterShop('search');
+});
+searchInput.addEventListener('keydown', e => {
+  if (e.key === 'Enter') closePanel();
+});
+
+// 장바구니: 담은 상품은 이 브라우저에 저장돼서 새로고침해도 남아요
+const CART_KEY = 'verish-cart';
+const won = n => n.toLocaleString('ko-KR') + '원';
+let cart = [];
+try { cart = JSON.parse(localStorage.getItem(CART_KEY)) || []; } catch (err) { cart = []; }
+if (!Array.isArray(cart)) cart = [];
+function saveCart() {
+  try { localStorage.setItem(CART_KEY, JSON.stringify(cart)); } catch (err) { /* 저장이 막힌 브라우저면 그냥 넘어감 */ }
+}
+function renderCart() {
+  const list = document.querySelector('.cart-list');
+  list.innerHTML = '';
+  let sum = 0, count = 0;
+  cart.forEach((c, i) => {
+    const li = document.createElement('li');
+    const img = document.createElement('img');
+    img.className = 'cart-thumb'; img.src = c.img || ''; img.alt = '';
+    const info = document.createElement('div');
+    info.className = 'cart-info';
+    const nm = document.createElement('p'); nm.className = 'c-name'; nm.textContent = c.name;
+    const opt = document.createElement('p'); opt.className = 'c-opt';
+    opt.textContent = (c.size ? c.size + ' · ' : '') + c.qty + '개';
+    info.append(nm, opt);
+    const price = document.createElement('span');
+    price.className = 'cart-price'; price.textContent = won(c.price * c.qty);
+    const del = document.createElement('button');
+    del.type = 'button'; del.className = 'cart-remove'; del.textContent = '✕';
+    del.setAttribute('aria-label', c.name + ' 빼기');
+    del.addEventListener('click', e => {
+      e.stopPropagation();          // 지운 뒤에도 장바구니 창이 닫히지 않게
+      cart.splice(i, 1);
+      saveCart();
+      renderCart();
+    });
+    li.append(img, info, price, del);
+    list.appendChild(li);
+    sum += c.price * c.qty;
+    count += c.qty;
+  });
+  document.querySelector('.cart-empty').style.display = cart.length ? 'none' : '';
+  document.querySelector('.cart-total').style.display = cart.length ? '' : 'none';
+  document.querySelector('.cart-sum').textContent = won(sum);
+  document.querySelectorAll('.cart-count').forEach(b => { b.textContent = count; });
+}
+// addToCart('상품 이름', 39000, 'M', 2, 'p1.png') 처럼 부르면 담겨요
+function addToCart(name, price, size = '', qty = 1, img = '') {
+  const unit = Number(price) || 0;
+  const n = Math.max(1, Number(qty) || 1);
+  const same = cart.find(c => c.name === name && c.size === size);
+  if (same) same.qty = Math.min(99, same.qty + n);
+  else cart.push({ name, price: unit, size, qty: n, img });
+  saveCart();
+  renderCart();
+}
+window.addToCart = addToCart;
+renderCart();
+
+// 머리글 시계: Wednesday December 23rd, 2026 at 21:12:42 GMT+9 (1초마다)
+const clockEl = document.querySelector('.hd-clock');
+const dayNames = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+const monthNames = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+function ordinal(n) {
+  if (n % 100 >= 11 && n % 100 <= 13) return n + 'th';
+  return n + ({ 1: 'st', 2: 'nd', 3: 'rd' }[n % 10] || 'th');
+}
+function tickClock() {
+  const d = new Date();
+  const two = n => String(n).padStart(2, '0');
+  const off = -d.getTimezoneOffset();
+  const offH = Math.trunc(off / 60), offM = Math.abs(off % 60);
+  const gmt = 'GMT' + (off >= 0 ? '+' : '-') + Math.abs(offH) + (offM ? ':' + two(offM) : '');
+  clockEl.textContent = `${dayNames[d.getDay()]} ${monthNames[d.getMonth()]} ${ordinal(d.getDate())}, ${d.getFullYear()} at ${two(d.getHours())}:${two(d.getMinutes())}:${two(d.getSeconds())} ${gmt}`;
+}
+tickClock();
+setInterval(tickClock, 1000);
+
+// 햄버거 메뉴의 Lineup·Style Ideas: 메인의 그 구역으로 이동
+document.querySelectorAll('[data-goto]').forEach(a => {
+  a.addEventListener('click', e => {
+    e.preventDefault();
+    closePanel();
+    setBurger(false);
+    if (document.body.classList.contains('shop-mode')) leaveShop();
+    const target = document.querySelector('.' + a.dataset.goto);
+    target.scrollIntoView({ behavior: scrollBehavior() });
+  });
+});
+
+// 오른쪽 작은 화보 창: 접기·펼치기, 메인 첫 두 화면에서만 보이기
+const floatCard = document.querySelector('.float-card');
+const fcToggle = floatCard.querySelector('.fc-toggle');
+const heroSection = document.querySelector('.hero');
+function setFolded(folded) {
+  floatCard.classList.toggle('folded', folded);
+  fcToggle.textContent = folded ? '↗' : '↙';
+  fcToggle.setAttribute('aria-label', folded ? '펼치기' : '접기');
+  fcToggle.setAttribute('aria-expanded', folded ? 'false' : 'true');
+}
+fcToggle.addEventListener('click', e => {
+  e.stopPropagation();
+  setFolded(!floatCard.classList.contains('folded'));
+});
+setFolded(false);   // 처음엔 펼친 상태 (세로 화면에선 사진 속 빈 곳에 작게 뜸)
+// 뒤 장을 누르면 두 사진이 자리를 바꿈 (앞 장의 띠·접기 버튼은 그대로)
+const fcBack = floatCard.querySelector('.fc-back');
+const fcBackImg = fcBack.querySelector('img');
+const fcFrontImg = floatCard.querySelector('.fc-front .fc-photo img');
+fcBack.addEventListener('click', e => {
+  e.stopPropagation();
+  const swap = () => {
+    const src = fcBackImg.getAttribute('src'), alt = fcBackImg.alt;
+    fcBackImg.setAttribute('src', fcFrontImg.getAttribute('src')); fcBackImg.alt = fcFrontImg.alt;
+    fcFrontImg.setAttribute('src', src); fcFrontImg.alt = alt;
+    fcBackImg.classList.remove('swapping'); fcFrontImg.classList.remove('swapping');
+  };
+  if (reduceMotion.matches) { swap(); return; }
+  fcBackImg.classList.add('swapping'); fcFrontImg.classList.add('swapping');
+  setTimeout(swap, 200);
+});
+// 넓은 가로 화면: 화보 두 장을 들어 올린 구두 왼쪽 흰 여백에 맞춰 놓기
+// (여백이 좁으면 첫 화면 문구 아래 흰 여백으로). 세로로 긴 화면·휴대폰은 CSS가 사진 속 빈 곳에 놓음
+const stackedLayout = window.matchMedia('(max-width: 768px), (max-aspect-ratio: 1/1)');
+const brandImg = document.querySelector('.brand-img');
+function placeFloatCard() {
+  const s = floatCard.style;
+  ['--fc-left', '--fc-top', '--fc-w', '--fc-dx', '--fc-dy'].forEach(p => s.removeProperty(p));
+  if (stackedLayout.matches || !brandImg.naturalWidth) return;
+  const W = brandImg.clientWidth, H = brandImg.clientHeight;
+  const scale = Math.max(W / brandImg.naturalWidth, H / brandImg.naturalHeight);
+  const dw = brandImg.naturalWidth * scale, dh = brandImg.naturalHeight * scale;
+  const ox = (W - dw) * 0.70, oy = (H - dh) * 0.35;          // CSS object-position: 70% 35% 과 같은 계산
+  const shoeLeft = ox + dw * 0.215;                            // 사진 속 구두 왼쪽 끝 (사진 폭의 약 21.5%)
+  const top0 = 84, bottom0 = Math.min(H - 24, oy + dh * 0.42); // 머리글 아래 ~ 다리가 비스듬히 내려오기 전
+  const bar = 36, fit = w => w * 4 / 3 + bar + w * 0.32;       // 두 장을 겹친 전체 높이
+  let w = Math.min(200, (shoeLeft - 40) / 1.45);
+  w = Math.min(w, (bottom0 - top0) / (4 / 3 + 0.32) - bar / 1.7);
+  let left, top;
+  if (w >= 110) {
+    left = Math.max(20, (shoeLeft - w * 1.45) / 2);
+    top = top0 + Math.max(0, (bottom0 - top0 - fit(w)) / 2);
+  } else {
+    // 여백이 좁음: 문구 아래, 사진의 흰 바닥 위
+    const copy = document.querySelector('.brand-copy').getBoundingClientRect();
+    const photoTop = brandImg.getBoundingClientRect().top;
+    top = copy.bottom - photoTop + 24;
+    w = Math.max(96, Math.min(150, (oy + dh * 0.52 - top) / (4 / 3 + 0.32) - bar / 1.7));
+    left = copy.left;
+  }
+  s.setProperty('--fc-w', Math.round(w) + 'px');
+  s.setProperty('--fc-dx', Math.round(w * 0.45) + 'px');
+  s.setProperty('--fc-dy', Math.round(w * 0.32) + 'px');
+  s.setProperty('--fc-left', Math.round(left) + 'px');
+  s.setProperty('--fc-top', Math.round(top) + 'px');
+}
+if (brandImg.complete) placeFloatCard(); else brandImg.addEventListener('load', placeFloatCard, { once: true });
+window.addEventListener('resize', placeFloatCard);
+if (document.fonts) document.fonts.ready.then(placeFloatCard);   // 문구 글꼴이 늦게 와도 다시 맞춤
+
+function updateFloatCard() {
+  const brand = document.querySelector('.brand-hero');   // 첫 화면(누운 모델 사진)이 반쯤 지나가면 사라짐
+  const limit = brand.offsetTop + brand.offsetHeight * 0.5;
+  floatCard.classList.toggle('away', window.scrollY > limit);
+}
+window.addEventListener('scroll', updateFloatCard, { passive: true });
+window.addEventListener('resize', updateFloatCard);
+updateFloatCard();
+
+// 바닥글: 맨 위로
+document.querySelector('.back-top').addEventListener('click', e => {
+  e.preventDefault();
+  window.scrollTo({ top: 0, behavior: scrollBehavior() });
+});
+
+// 바닥글 뉴스레터 (연습용이라 실제로 보내지는 않음)
+const nlForm = document.querySelector('.newsletter');
+const nlMsg = nlForm.querySelector('.nl-msg');
+nlForm.addEventListener('submit', e => {
+  e.preventDefault();
+  const email = nlForm.querySelector('.nl-input').value.trim();
+  nlMsg.classList.remove('ok');
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { nlMsg.textContent = '이메일 주소를 정확히 입력해 주세요'; return; }
+  if (!nlForm.querySelector('.nl-check').checked) { nlMsg.textContent = '동의에 체크해 주세요'; return; }
+  nlMsg.textContent = '구독 신청됐어요 (연습용)';
+  nlMsg.classList.add('ok');
+  nlForm.reset();
+});
+
+// 주소가 #shop으로 열리면 바로 상품 목록 화면으로
+if (location.hash === '#shop') {
+  applyFilter('new');
+  history.replaceState({ shop: true }, '', '#shop');
+  enterShop('new');
+}
+
+// 작은 알림
+const toast = document.querySelector('.toast');
+let toastTimer = null;
+function showToast(text) {
+  toast.textContent = text;
+  toast.classList.add('on');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toast.classList.remove('on'), 2000);
+}
+
+// 상품 상세 창: 상품 칸을 누르면 열림 (소개 문구는 여기서 고치면 돼요)
+const productImgs = ['img/p1.jpg', 'img/p2.jpg', 'img/p3.jpg', 'img/p7.jpg', 'img/p8.jpg', 'img/p9.jpg'];   // 가볍게 줄인 사진 (원본 p1.png 등은 폴더에 그대로)
+const productDescs = [
+  '부드러운 하이넥 탑과 여유로운 조거 팬츠로 집에서도 밖에서도 편하게.',
+  '가벼운 홀터 캐미에 허리를 리본으로 묶는 조거 팬츠를 더했어요.',
+  '몸에 편하게 붙는 스쿱넥 티와 다리가 길어 보이는 플레어 팬츠.',
+  '레이스가 은은한 홀터 캐미와 밑단 프릴이 살랑이는 롱 스커트.',
+  '은은하게 빛나는 새틴과 레이스 밑단으로 특별한 날에도 편안하게.',
+  '깔끔한 하이넥 슬리브리스에 포근한 핑크 와이드 팬츠를 맞췄어요.'
+];
+const detail = document.querySelector('.detail-panel');
+const sizeBtns = [...detail.querySelectorAll('.size-btns button')];
+const qtyNum = detail.querySelector('.qty-num');
+const qtyMinus = detail.querySelector('.qty-minus');
+const qtyPlus = detail.querySelector('.qty-plus');
+const warn = detail.querySelector('.detail-warn');
+let current_product = null, pickedSize = '', qty = 1;
+const toNumber = t => Number(String(t).replace(/[^0-9]/g, '')) || 0;
+
+function setQty(n) {
+  qty = Math.min(9, Math.max(1, n));
+  qtyNum.textContent = qty;
+  qtyMinus.disabled = qty <= 1;
+  qtyPlus.disabled = qty >= 9;
+}
+function openDetail(i) {
+  const item = items[i];
+  const priceEl = item.querySelector('.price');
+  const orig = priceEl.querySelector('s').textContent;
+  const sale = priceEl.querySelector('.sale').textContent;
+  const now = [...priceEl.childNodes].filter(n => n.nodeType === 3).map(n => n.textContent).join('').trim();
+  current_product = {
+    name: item.querySelector('.name').textContent,
+    price: toNumber(now),
+    img: productImgs[i]
+  };
+  detail.querySelector('.detail-img').src = productImgs[i];
+  detail.querySelector('.detail-img').alt = current_product.name;
+  detail.querySelector('.detail-cat').textContent = (item.dataset.category || '').toUpperCase();
+  detail.querySelector('.detail-name').textContent = current_product.name;
+  detail.querySelector('.detail-sale').textContent = sale;
+  detail.querySelector('.detail-now').textContent = now;
+  detail.querySelector('.detail-orig').textContent = orig;
+  detail.querySelector('.detail-desc').textContent = productDescs[i] || '';
+  detail.querySelector('.detail-ship').textContent = messages.delivery.text + ' ' + messages.return.text;
+  detail.querySelectorAll('.detail-more').forEach(d => { d.open = false; });
+  pickedSize = '';
+  sizeBtns.forEach(b => b.classList.remove('picked'));
+  warn.classList.remove('on');
+  setQty(1);
+  detail.scrollTop = 0;
+  openPanel('detail');
+}
+items.forEach((item, i) => {
+  item.setAttribute('tabindex', '0');
+  item.setAttribute('role', 'button');
+  item.addEventListener('click', e => { e.stopPropagation(); openDetail(i); });
+  item.addEventListener('keydown', e => {
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openDetail(i); }
+  });
+});
+sizeBtns.forEach(b => b.addEventListener('click', () => {
+  pickedSize = b.dataset.size;
+  sizeBtns.forEach(x => x.classList.toggle('picked', x === b));
+  warn.classList.remove('on');
+}));
+qtyMinus.addEventListener('click', () => setQty(qty - 1));
+qtyPlus.addEventListener('click', () => setQty(qty + 1));
+detail.querySelector('.btn-cart').addEventListener('click', () => {
+  if (!pickedSize) { warn.classList.add('on'); return; }
+  addToCart(current_product.name, current_product.price, pickedSize, qty, current_product.img);
+  showToast('장바구니에 담았어요');
+});
+messages.buy = { title: 'ORDER', big: '', text: '연습용 페이지라 결제는 없어요. 둘러봐 주셔서 고마워요!' };
+detail.querySelector('.btn-buy').addEventListener('click', e => {
+  e.stopPropagation();
+  if (!pickedSize) { warn.classList.add('on'); return; }
+  openMessage('buy');
+});
+// 라인업: 모델 정보 (이름, 설명, 가격은 여기서 고치면 돼요)
+const looks = [
+  { model: 'HARIN', ko: '하린', height: '168cm', weight: '48kg', name: '소프트 핑크 슬림 티 & 차콜 플레어 팬츠', desc: '몸에 편하게 붙는 슬림 티와 다리가 길어 보이는 플레어 팬츠. 집 앞 산책부터 카페까지 하루 종일 편하게.', sale: '20%', price: '47,200원', original: '59,000원' },
+  { model: 'SEOYUN', ko: '서윤', height: '174cm', weight: '52kg', name: '레이스 헨리넥 탑 & 라이트 그레이 플레어', desc: '가슴선 레이스가 은은하게 비치는 헨리넥 탑. 하나만 입어도 분위기가 살아요.', sale: '15%', price: '50,150원', original: '59,000원' },
+  { model: 'JIA', ko: '지아', height: '162cm', weight: '45kg', name: '화이트 베이직 티 & 핑크 플레어 팬츠', desc: '매일 손이 가는 흰 티에 부드러운 핑크 팬츠를 더한 데일리 세트.', sale: '10%', price: '44,100원', original: '49,000원' }
+];
+
+const models = document.querySelectorAll('.model');
+const stage = document.querySelector('.lineup-stage');
+const frameCount = 8;
+models.forEach(m => {
+  for (let i = 1; i <= frameCount; i++) {
+    const img = document.createElement('img');
+    img.loading = 'lazy';
+    img.src = `models/${m.dataset.name}-${i}.png`;
+    img.alt = '';
+    m.appendChild(img);
+  }
+});
+
+// 각 모델을 마우스(손가락)로 끌어서 돌림
+const step = 70;                       // 70px 끌 때마다 한 방향씩
+const turn = [...models].map(() => 0); // 모델마다 지금 몇 번째 방향인지
+function drawModel(i) {
+  const f = ((Math.round(turn[i]) % frameCount) + frameCount) % frameCount;
+  models[i].querySelectorAll('img').forEach((img, k) => img.classList.toggle('on', k === f));
+}
+models.forEach((m, i) => {
+  let down = false, startX = 0, startTurn = 0, moved = false;
+  m.addEventListener('pointerdown', e => {
+    down = true; moved = false; startX = e.clientX; startTurn = turn[i];
+    m.setPointerCapture(e.pointerId);
+    m.classList.add('dragging');
+  });
+  m.addEventListener('pointermove', e => {
+    if (!down) return;
+    const dx = e.clientX - startX;
+    if (Math.abs(dx) > 5) moved = true;
+    turn[i] = startTurn - dx / step;
+    drawModel(i);
+  });
+  const end = () => {
+    if (!down) return;
+    down = false;
+    m.classList.remove('dragging');
+    turn[i] = Math.round(turn[i]);
+    if (!moved) bringFront(i);          // 끌지 않고 톡 누르면 앞으로 불러오기
+  };
+  m.addEventListener('pointerup', end);
+  m.addEventListener('pointercancel', end);
+  drawModel(i);
+});
+
+// 세 모델이 가운데 축을 따라 회전목마처럼 돎
+let current = 0;      // 앞에 나온 모델 번호
+let target = 0;       // 돌아가야 할 각도
+let angle = 0;        // 지금 각도
+const gap = 360 / models.length;
+
+function placeModels() {
+  // 회전 반지름: 무대 너비에 맞춰 줄어듦 (넓은 화면에서는 최대 300px)
+  const r = Math.min(300, stage.clientWidth * 0.4);
+  models.forEach((m, i) => {
+    const a = (i * gap - angle) * Math.PI / 180;
+    const x = Math.sin(a) * r;
+    const z = Math.cos(a) * r - r;
+    const front = (Math.cos(a) + 1) / 2;   // 앞일수록 1, 뒤일수록 0
+    m.style.transform = `translate(-50%, -50%) translate3d(${x}px, 0, ${z}px)`;
+    m.style.opacity = 0.25 + front * 0.75;
+    m.style.zIndex = Math.round(front * 100);
+    m.style.filter = `blur(${(1 - front) * 2}px)`;
+  });
+}
+
+function animate() {
+  angle += (target - angle) * 0.08;   // 목표 각도로 부드럽게 다가감
+  placeModels();
+  requestAnimationFrame(animate);
+}
+animate();
+
+const info = document.querySelector('.lineup-info');
+function showInfo() {
+  const n = models.length;
+  const idx = ((current % n) + n) % n;
+  const look = looks[idx];
+  info.classList.add('fade');
+  setTimeout(() => {
+    info.querySelector('.info-model').textContent = look.model;
+    info.querySelector('.info-spec').innerHTML = `${look.ko}<span>|</span>${look.height} / ${look.weight}`;
+    info.querySelector('.lineup-count').textContent = `0${idx + 1} / 0${n}`;
+    info.classList.remove('fade');
+  }, 300);
+}
+
+function go(dir) {
+  current += dir;
+  target = current * gap;
+  showInfo();
+}
+document.querySelector('.lu-next').addEventListener('click', () => go(1));
+document.querySelector('.lu-prev').addEventListener('click', () => go(-1));
+
+// 뒤에 있는 모델을 누르면 그 모델이 앞으로 옴
+function bringFront(i) {
+  const n = models.length;
+  const idx = ((current % n) + n) % n;
+  let diff = i - idx;
+  if (diff > n / 2) diff -= n;
+  if (diff < -n / 2) diff += n;
+  if (diff !== 0) go(diff);
+}
+showInfo();
+</script>
+</body>
+</html>
