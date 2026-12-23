@@ -913,6 +913,7 @@ header .icons a, .float-btn, .nl-send { font-weight: 600; }
 .styles h2 { padding-right: 8%; }   /* 사진 줄이 왼쪽 여백(8%)만 있어서 제목이 오른쪽으로 치우치던 것 바로잡기 */
 @media (max-width: 768px) {
   .lineup-info { margin-top: 20px; }   /* 휴대폰: "DRAG TO TURN" 안내와 모델 이름이 붙어 보이던 것 띄우기 */
+  .fc-toggle { display: none; }   /* 휴대폰: 작은 접기 버튼이 실수로 눌려 화보가 사라지지 않게, 두 장을 항상 펼쳐 둠 */
 }
 </style>
 </head>
@@ -1707,6 +1708,9 @@ fcToggle.addEventListener('click', e => {
   setFolded(!floatCard.classList.contains('folded'));
 });
 setFolded(false);   // 처음엔 펼친 상태 (세로 화면에선 사진 속 빈 곳에 작게 뜸)
+// 휴대폰 폭에는 접기 버튼이 없으니, 넓은 화면에서 접은 채 좁아지면(휴대폰 돌리기 등) 다시 펼침
+const phoneWidth = window.matchMedia('(max-width: 768px)');
+phoneWidth.addEventListener('change', () => { if (phoneWidth.matches) setFolded(false); });
 // 뒤 장을 누르면 두 사진이 자리를 바꿈 (앞 장의 띠·접기 버튼은 그대로)
 const fcBack = floatCard.querySelector('.fc-back');
 const fcBackImg = fcBack.querySelector('img');
